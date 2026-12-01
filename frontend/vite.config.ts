@@ -4,23 +4,24 @@ import babel from '@rolldown/plugin-babel'
 import { defineConfig } from 'vite'
 import fs from 'node:fs'
 
+const hasLocalCertificates = fs.existsSync('./localhost.key') && fs.existsSync('./localhost.pem')
+const apiProxy = { target: 'http://localhost:5241', changeOrigin: true }
+
 export default defineConfig({
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
   server: {
-    https: {
+    https: hasLocalCertificates ? {
       key: fs.readFileSync('./localhost.key'),
       cert: fs.readFileSync('./localhost.pem'),
 
-    },
+    } : undefined,
     proxy: {
-      '/api': {
-        target: 'https://localhost:7005',
-        changeOrigin: true,
-        secure: false,
-      },
+      '/api': apiProxy,
+      '/auth': apiProxy,
+      '/profile/me': apiProxy,
     },
   },
 })

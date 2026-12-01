@@ -31,7 +31,6 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/calculators/product-profit" element={<ProductProfit />} />
         <Route path="/profile" element={<Profile />} />
           
