@@ -1,15 +1,16 @@
-// The team hasn't decided between GH₵ and USD yet, so the currency is set
-// in one place. Change REPORT_CURRENCY here to switch it.
+import { currentLocale } from "../i18n/format";
+
+// Changing the display language never converts amounts to another currency.
 export type ReportCurrency = "USD" | "GHS";
 
 export const REPORT_CURRENCY: ReportCurrency = "USD";
 
-// turns 1234.5 into "$1,234.50"
 export function formatMoney(
   amount: number,
   currency: ReportCurrency = REPORT_CURRENCY,
+  locale = currentLocale(),
 ): string {
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
   }).format(amount);

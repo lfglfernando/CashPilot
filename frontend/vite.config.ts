@@ -11,6 +11,8 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:5241',
+      '/auth': 'http://localhost:5241',
+      '/profile/me': 'http://localhost:5241',
     },
   },
 })

@@ -1,9 +1,11 @@
+import { useTranslation } from "react-i18next";
 
 import { useEffect, useState } from "react";
 import DashboardSidebar from "../components/dashboard/DashboardSidebar";
-import ExportReportButton from "../components/dashboard/ExportReportButton";
 import styles from "./Dashboard.module.scss";
 import FinancialCharts from "../components/dashboard/FinancialCharts";
+import { currentLocale, formatPercent } from "../i18n/format";
+import { formatMoney } from "../utils/currency";
 
 import {
   getDashboardSummary,
@@ -13,6 +15,8 @@ import {
 } from "../services/dashboardService";
 
 function Dashboard() {
+  const { t, i18n } = useTranslation();
+  const locale = currentLocale(i18n.resolvedLanguage);
   const today = new Date();
   const [selectedYear, setSelectedYear] = useState(today.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(today.getMonth() + 1);
@@ -38,12 +42,8 @@ function Dashboard() {
 
         setSummary(summaryData);
         setMonthlyData(profitLossData);
-      } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Unable to load dashboard data."
-        );
+      } catch {
+        setError("errors.dashboard");
       } finally {
         setLoading(false);
       }
@@ -52,12 +52,7 @@ function Dashboard() {
     fetchDashboardData();
   }, [selectedYear, selectedMonth, retryCount]);
 
-  const formatCurrency = (amount: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-  }).format(amount);
+  const formatCurrency = (amount: number) => formatMoney(amount, "USD", locale);
 
   const selectedMonthData = monthlyData.find(
     (item) => item.month === selectedMonth
@@ -78,7 +73,7 @@ function Dashboard() {
 
   const monthOptions = Array.from({ length: 12 }, (_, index) => ({
     value: index + 1,
-    label: new Date(2000, index).toLocaleString("en-GH", {
+    label: new Date(2000, index).toLocaleString(locale, {
       month: "long",
     }),
   }));
@@ -96,13 +91,13 @@ function Dashboard() {
         {/* Dashboard Header */}
         <header className={styles.header}>
           <div>
-            <h1>Dashboard Overview</h1>
-            <p>Welcome to CashPilot. Here's your financial summary.</p>
+            <h1>{t("dashboard.title")}</h1>
+            <p>{t("dashboard.intro")}</p>
           </div>
 
           <div className={styles.filters}>
             <div className={styles.filterGroup}>
-              <label htmlFor="monthFilter">Month</label>
+              <label htmlFor="monthFilter">{t("common.month")}</label>
               <select
                 id="monthFilter"
                 className={styles.filterSelect}
@@ -120,7 +115,7 @@ function Dashboard() {
             </div>
 
             <div className={styles.filterGroup}>
-              <label htmlFor="yearFilter">Year</label>
+              <label htmlFor="yearFilter">{t("common.year")}</label>
               <select
                 id="yearFilter"
                 className={styles.filterSelect}
@@ -142,7 +137,7 @@ function Dashboard() {
         {/*Error handler with retry button */}
         {error && (
           <div className={styles.errorMessage} role="alert">
-            <p>{error}</p>
+            <p>{t(error)}</p>
 
             <button
               type="button"
@@ -150,7 +145,7 @@ function Dashboard() {
               onClick={() => setRetryCount((count) => count + 1)}
               disabled={loading}
             >
-              Try Again
+              {t("common.retry")}
             </button>
           </div>
         )}
@@ -159,20 +154,20 @@ function Dashboard() {
         <section className={styles.summary}>
           <div className={`${styles.card} ${styles.revenue}`}>
             <div className={styles.icon}>↗</div>
-            <div className={styles.label}>Total Revenue</div>
+            <div className={styles.label}>{t("dashboard.revenue")}</div>
             <h2 className={styles.amount}>
-              {loading ? "Loading..." : formatCurrency(summary?.totalRevenue ?? 0)}
+              {loading ? t("common.loading") : formatCurrency(summary?.totalRevenue ?? 0)}
             </h2>
-            <p>Money received</p>
+            <p>{t("dashboard.received")}</p>
           </div>
 
           <div className={`${styles.card} ${styles.expense}`}>
             <div className={styles.icon}>↙</div>
-            <div className={styles.label}>Total Expenses</div>
+            <div className={styles.label}>{t("common.totalExpenses")}</div>
             <h2 className={styles.amount}>
-              {loading ? "Loading..." : formatCurrency(summary?.totalExpenses ?? 0)}
+              {loading ? t("common.loading") : formatCurrency(summary?.totalExpenses ?? 0)}
             </h2>
-            <p>Money spent</p>
+            <p>{t("dashboard.spent")}</p>
           </div>
 
         {/*Net profit card */}
@@ -190,29 +185,29 @@ function Dashboard() {
             </div>
 
             <div className={styles.label}>
-              {(summary?.netProfit ?? 0) < 0 ? "Net Loss" : "Net Profit"}
+              {(summary?.netProfit ?? 0) < 0 ? t("common.netLoss") : t("common.netProfit")}
             </div>
 
             <h2 className={styles.amount}>
               {loading
-                ? "Loading..."
+                ? t("common.loading")
                 : formatCurrency(summary?.netProfit ?? 0)}
             </h2>
 
             <p>
               {(summary?.netProfit ?? 0) < 0
-                ? "Expenses exceed revenue"
-                : "Revenue minus expenses"}
+                ? t("dashboard.lossHint")
+                : t("dashboard.profitHint")}
             </p>
           </div>
 
           <div className={`${styles.card} ${styles.margin}`}>
             <div className={styles.icon}>%</div>
-            <div className={styles.label}>Profit Margin</div>
+            <div className={styles.label}>{t("common.margin")}</div>
             <h2 className={styles.amount}>
-              {loading ? "Loading..." : `${(summary?.profitMargin ?? 0).toFixed(2)}%`}
+              {loading ? t("common.loading") : formatPercent(summary?.profitMargin ?? 0, locale)}
             </h2>
-            <p>Profit as a percentage of revenue</p>
+            <p>{t("dashboard.marginHint")}</p>
           </div>
         </section>
 
@@ -228,12 +223,12 @@ function Dashboard() {
         <section className={styles.section}>
           <div className={styles.header}>
             <div>
-              <h2>Monthly Profit & Loss</h2>
-              <p>A breakdown of your business financial performance.</p>
+              <h2>{t("dashboard.monthly")}</h2>
+              <p>{t("dashboard.monthlyIntro")}</p>
             </div>
 
             <span className={styles.period}>
-              {new Date(2000, selectedMonth - 1).toLocaleString("en-GH", {
+              {new Date(2000, selectedMonth - 1).toLocaleString(locale, {
                 month: "long",
               })}{" "}
               {selectedYear}
@@ -242,25 +237,25 @@ function Dashboard() {
 
           {/*The Profit & Loss Table */}
           {loading ? (
-            <p>Loading financial summary...</p>
+            <p>{t("dashboard.loadingSummary")}</p>
           ) : hasSelectedMonthTransactions ? (
             <div className={styles.table}>
               <div className={`${styles.row} ${styles.heading}`}>
-                <span>Financial Summary</span>
-                <span>Amount (USD)</span>
+                <span>{t("dashboard.summary")}</span>
+                <span>{t("dashboard.amount")}</span>
               </div>
 
               <div className={styles.row}>
-                <span>Revenue</span>
+                <span>{t("dashboard.revenueLabel")}</span>
                 <strong>
-                  {loading ? "Loading..." : formatCurrency(monthlyRevenue)}
+                  {loading ? t("common.loading") : formatCurrency(monthlyRevenue)}
                 </strong>
               </div>
 
               <div className={styles.row}>
-                <span>Expenses</span>
+                <span>{t("common.expenses")}</span>
                 <strong>
-                  {loading ? "Loading..." : formatCurrency(monthlyExpenses)}
+                  {loading ? t("common.loading") : formatCurrency(monthlyExpenses)}
                 </strong>
               </div>
 
@@ -269,27 +264,25 @@ function Dashboard() {
                   monthlyProfit < 0 ? styles.totalLoss : styles.total
                 }`}
               >
-                <span>{monthlyProfit < 0 ? "Net Loss" : "Net Profit"}</span>
+                <span>{monthlyProfit < 0 ? t("common.netLoss") : t("common.netProfit")}</span>
                 <strong>
-                  {loading ? "Loading..." : formatCurrency(monthlyProfit)}
+                  {loading ? t("common.loading") : formatCurrency(monthlyProfit)}
                 </strong>
               </div>
 
               <div className={styles.row}>
-                <span>Profit Margin</span>
+                <span>{t("common.margin")}</span>
                 <strong>
-                  {loading ? "Loading..." : `${monthlyProfitMargin.toFixed(2)}%`}
+                  {loading ? t("common.loading") : formatPercent(monthlyProfitMargin, locale)}
                 </strong>
               </div>
             </div>
           ) : (
             <div className={styles.empty}>
               <div className={styles.icon}>📊</div>
-              <h3>No transactions recorded</h3>
+              <h3>{t("dashboard.empty")}</h3>
               <p>
-                There are no income or expense records for this month.
-                Once you record transactions, your financial summary
-                will appear here.
+                {t("dashboard.emptyIntro")}
               </p>
             </div>
           )}

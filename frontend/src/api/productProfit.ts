@@ -1,3 +1,5 @@
+import API_BASE_URL from "../services/api";
+
 export type ProfitInputs = {
   sellingPrice: number;
   costPrice: number;
@@ -19,13 +21,11 @@ export class ProfitCalculationError extends Error {
   }
 }
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
-
 export async function calculateProductProfit(
   inputs: ProfitInputs,
   signal: AbortSignal,
 ): Promise<ProfitResult> {
-  const response = await fetch(`${apiBaseUrl}/api/calculators/product-profit`, {
+  const response = await fetch(`${API_BASE_URL}/api/calculators/product-profit`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(inputs),
@@ -42,15 +42,15 @@ export async function calculateProductProfit(
         for (const field of ["sellingPrice", "costPrice"] as const) {
           const messages = (errors as Record<string, unknown>)[field];
           if (Array.isArray(messages) && typeof messages[0] === "string") {
-            fieldErrors[field] = messages[0];
+            fieldErrors[field] = "errors.amount";
           }
         }
       }
     }
     throw new ProfitCalculationError(
       Object.keys(fieldErrors).length
-        ? "Please check the amounts below."
-        : "The calculation could not be completed. Please try again.",
+        ? "errors.checkAmounts"
+        : "errors.calculator",
       fieldErrors,
     );
   }
@@ -60,7 +60,7 @@ export async function calculateProductProfit(
     const value = (data as Record<string, unknown>)[field];
     return typeof value === "number" && Number.isFinite(value);
   })) {
-    throw new ProfitCalculationError("The calculator returned an unexpected response. Please try again.");
+    throw new ProfitCalculationError("errors.calculatorResponse");
   }
 
   return data as ProfitResult;

@@ -1,3 +1,4 @@
+import i18n from "../i18n";
 import { REPORT_CURRENCY } from "./currency";
 import { downloadBlob } from "./download";
 import type { MonthlyReport } from "./monthlyReport";
@@ -18,21 +19,22 @@ function escapeField(value: string): string {
 const money = (amount: number) => amount.toFixed(2);
 
 export function buildReportCsv(report: MonthlyReport): string {
+  const translate = i18n.getFixedT(i18n.resolvedLanguage ?? "en");
   const rows: string[][] = [
-    ["CashPilot Monthly Report"],
-    ["Month", report.month],
-    ["Currency", REPORT_CURRENCY],
+    [translate("reports.title")],
+    [translate("common.month"), report.month],
+    [translate("reports.currency"), REPORT_CURRENCY],
     [],
-    ["Summary"],
-    ["Total Income", money(report.totalIncome)],
-    ["Total Expenses", money(report.totalExpenses)],
-    ["Net Profit", money(report.netProfit)],
+    [translate("reports.summary")],
+    [translate("reports.income"), money(report.totalIncome)],
+    [translate("common.totalExpenses"), money(report.totalExpenses)],
+    [translate("common.netProfit"), money(report.netProfit)],
     [],
-    ["Transactions"],
-    ["Date", "Type", "Category", "Description", "Amount"],
+    [translate("reports.transactions")],
+    [translate("reports.date"), translate("reports.type"), translate("reports.category"), translate("reports.description"), translate("reports.amount")],
     ...report.transactions.map((t) => [
       t.time.slice(0, 10),
-      t.type,
+      t.type === "Income" ? translate("common.income") : translate("common.expenses"),
       safeText(t.category ?? ""),
       safeText(t.description),
       money(t.amount),

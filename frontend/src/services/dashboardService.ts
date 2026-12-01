@@ -1,5 +1,5 @@
 
-const API_BASE_URL = "http://localhost:5241";
+import API_BASE_URL from "./api";
 
 export interface DashboardSummary {
   year: number;
@@ -26,7 +26,7 @@ export async function getDashboardSummary(
   );
 
   if (!response.ok) {
-    throw new Error("Failed to fetch dashboard summary");
+    throw new Error("errors.dashboard");
   }
 
   return response.json();
@@ -40,7 +40,7 @@ export async function getMonthlyProfitLoss(
   );
 
   if (!response.ok) {
-    throw new Error("Failed to fetch monthly profit and loss");
+    throw new Error("errors.dashboard");
   }
 
   const data = await response.json();

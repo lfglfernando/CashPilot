@@ -267,3 +267,17 @@
     font-size: 26px;
   }
 }
+
+.language {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 24px;
+}
+
+.passwordInput input { padding-right: 90px; }
+
+@media (max-width: 480px) {
+  .welcomeContent h1 { font-size: 30px; overflow-wrap: anywhere; }
+  .formSection { min-width: 0; }
+  .passwordLabel { flex-wrap: wrap; gap: 8px; }
+}
