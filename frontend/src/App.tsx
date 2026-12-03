@@ -11,6 +11,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Profile from "./pages/Profile";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import Transactions from "./pages/Transactions";
 
 
 function App() {
@@ -43,6 +44,16 @@ function App() {
                 </ProtectedRoute>
               }
           />}
+
+        {/* Protect Transactions Route */}
+        {<Route
+          path="/transactions"
+          element={
+            <ProtectedRoute>
+              <Transactions />
+            </ProtectedRoute>
+          }
+        />}
       </Routes>
     </BrowserRouter>
   );
