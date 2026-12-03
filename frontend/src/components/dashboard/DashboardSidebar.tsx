@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import LanguageSelector from "../LanguageSelector";
 import API_BASE_URL from "../../services/api";
+import { getAccessToken, clearAccessToken } from "../../services/authStorage";
 import "./DashboardSidebar.css";
 
 interface UserProfile {
@@ -10,14 +13,13 @@ interface UserProfile {
 }
 
 function DashboardSidebar() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<UserProfile | null>(null);
 
   useEffect(() => {
     async function loadProfile() {
-      const token =
-        localStorage.getItem("cashPilotToken") ||
-        sessionStorage.getItem("cashPilotToken");
+      const token = getAccessToken();
 
       if (!token) return;
 
@@ -42,13 +44,12 @@ function DashboardSidebar() {
 
   function handleLogout() {
     const confirmed = window.confirm(
-      "Are you sure you want to log out?"
+      t("navigation.confirmLogout")
     );
 
     if (!confirmed) return;
 
-    localStorage.removeItem("cashPilotToken");
-    sessionStorage.removeItem("cashPilotToken");
+    clearAccessToken();
 
     navigate("/login");
   }
@@ -60,62 +61,63 @@ function DashboardSidebar() {
       </div>
 
       <div className="sidebar-section">
+        <LanguageSelector sidebar />
         <NavLink
           to="/dashboard"
-          title="Dashboard"
+          title={t("navigation.dashboard")}
           end
           className={({ isActive }) =>
             isActive ? "sidebar-link active" : "sidebar-link"
           }
         >
           <span>▦</span>
-          Dashboard
+          {t("navigation.dashboard")}
         </NavLink>
 
         <div className="sidebar-link disabled">
-          <span>↗</span> Income
+          <span>↗</span> {t("navigation.income")}
         </div>
 
         <div className="sidebar-link disabled">
-          <span>↙</span> Expenses
+          <span>↙</span> {t("navigation.expenses")}
         </div>
 
         <div className="sidebar-link disabled">
-          <span>⇄</span> Transactions
+          <span>⇄</span> {t("navigation.transactions")}
         </div>
 
         <div className="sidebar-link disabled">
-          <span>▤</span> Reports
+          <span>▤</span> {t("navigation.reports")}
         </div>
       </div>
 
       <div className="sidebar-section">
-        <p className="sidebar-heading">OTHER</p>
+        <p className="sidebar-heading">{t("navigation.other")}</p>
 
         <NavLink
           to="/calculators/product-profit"
-          title="Calculators"
+          title={t("navigation.calculators")}
           className={({ isActive }) =>
             isActive ? "sidebar-link active" : "sidebar-link"
           }
         >
           <span aria-hidden="true">▣</span>
-          Calculators
+          {t("navigation.calculators")}
         </NavLink>
-        
 
         <NavLink
           to="/profile"
+          title={t("navigation.profile")}
           className={({ isActive }) =>
             isActive ? "sidebar-link active" : "sidebar-link"
           }
         >
           <span>👤</span>
-          Profile
+          {t("navigation.profile")}
         </NavLink>
 
         <div className="sidebar-link disabled">
-          <span>⚙</span> Settings
+          <span>⚙</span> {t("navigation.settings")}
         </div>
       </div>
 
@@ -124,7 +126,7 @@ function DashboardSidebar() {
           {profile?.profilePhoto ? (
             <img
               src={profile.profilePhoto}
-              alt="Profile"
+              alt={t("navigation.profile")}
               className="profile-avatar profile-avatar-image"
             />
           ) : (
@@ -134,8 +136,8 @@ function DashboardSidebar() {
           )}
 
           <div className="profile-info">
-            <strong>{profile?.fullName || "Business User"}</strong>
-            <span>{profile?.email || "CashPilot Account"}</span>
+            <strong>{profile?.fullName || t("navigation.businessUser")}</strong>
+            <span>{profile?.email || t("navigation.account")}</span>
           </div>
         </div>
 
@@ -143,9 +145,10 @@ function DashboardSidebar() {
           type="button"
           className="sidebar-logout"
           onClick={handleLogout}
+          title={t("navigation.logout")}
         >
           <span>↪</span>
-          Logout
+          {t("navigation.logout")}
         </button>
       </div>
     </aside>

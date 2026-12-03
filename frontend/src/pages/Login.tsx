@@ -1,10 +1,14 @@
+import { useTranslation } from "react-i18next";
 
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import styles from "./Login.module.scss";
 import API_BASE_URL from "../services/api";
+import { clearAccessToken } from "../services/authStorage";
+import LanguageSelector from "../components/LanguageSelector";
 
 function Login() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const location = useLocation();
@@ -18,85 +22,62 @@ const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState(
-  registrationSuccess
-    ? "Your account was created successfully! Please log in."
-    : ""
-);
+    registrationSuccess ? "notices.registered" : ""
+  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
+    event.preventDefault();
 
-  setError("");
-  setMessage("");
+    setError("");
+    setMessage("");
 
-  if (!email.trim() || !password) {
-    setError("Please enter your email address and password.");
-    return;
-  }
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    setError("Please enter a valid email address.");
-    return;
-  }
-
-  setIsSubmitting(true);
-
-  try {
-    const response = await fetch(`${API_BASE_URL}/auth/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email: email.trim(),
-        password: password,
-        twoFactorCode: requiresTwoFactor ? twoFactorCode : undefined,
-      }),
-    });
-
-    const data = await response.json();
-
-   if (!response.ok) {
-  const errorDetails = JSON.stringify(data).toLowerCase();
-
-  if (
-    response.status === 401 &&
-    errorDetails.includes("requirestwofactor")
-  ) {
-    setRequiresTwoFactor(true);
-    setMessage(
-      "Two-factor authentication is enabled. Enter the code from your authenticator app."
-    );
-    return;
-  }
-
-  throw new Error(
-    data.detail ||
-    data.title ||
-    data.message ||
-    "Invalid email or password. Please try again."
-  );
-}
-
-    if (!data.accessToken) {
-      throw new Error("Authentication token was not returned by the server.");
+    if (!email.trim() || !password) {
+      setError("errors.credentialsRequired");
+      return;
     }
 
-    const storage = rememberMe ? localStorage : sessionStorage;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("errors.email");
+      return;
+    }
 
-   storage.setItem("cashPilotToken", data.accessToken);
+    setIsSubmitting(true);
 
-    navigate("/dashboard");
-  } catch (err) {
-    setError(
-      err instanceof Error
-        ? err.message
-        : "Unable to log in. Please try again."
-    );
-  } finally {
-    setIsSubmitting(false);
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email.trim(),
+          password: password,
+        }),
+      });
+
+      if (!response.ok) {
+        setError(response.status === 401 ? "errors.credentials" : "errors.login");
+        return;
+      }
+
+      const data = await response.json();
+      if (!data.accessToken) {
+        setError("errors.login");
+        return;
+      }
+
+      const storage = rememberMe ? localStorage : sessionStorage;
+
+      clearAccessToken();
+      storage.setItem("cashPilotToken", data.accessToken);
+
+      navigate("/dashboard");
+    } catch {
+      setError("errors.login");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
-}
 
   return (
     <main className={styles.loginPage}>
@@ -106,46 +87,44 @@ const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
         </Link>
 
         <div className={styles.welcomeContent}>
-          <span className={styles.eyebrow}>YOUR BUSINESS. YOUR NUMBERS.</span>
+          <span className={styles.eyebrow}>{t("auth.eyebrow")}</span>
 
           <h1>
-            Take control of
-            <br />
-            your business finances.
+            {t("auth.loginTitle")}
           </h1>
 
           <p>
-            Understand your income, track your expenses, and
-            make smarter financial decisions with CashPilot.
+            {t("auth.loginIntro")}
           </p>
 
           <div className={styles.benefits}>
-            <div>✓ Track income and expenses</div>
-            <div>✓ Monitor business profitability</div>
-            <div>✓ Make informed financial decisions</div>
+            <div>{t("auth.track")}</div>
+            <div>{t("auth.monitor")}</div>
+            <div>{t("auth.decisions")}</div>
           </div>
         </div>
 
         <p className={styles.footerText}>
-          CashPilot – Small Business Financial Dashboard
+          {t("auth.footer")}
         </p>
       </section>
 
       <section className={styles.formSection}>
         <div className={styles.loginCard}>
+          <div className={styles.language}><LanguageSelector /></div>
           <div className={styles.cardHeading}>
-            <h2>Welcome Back</h2>
-            <p>Log in to your account to access your dashboard.</p>
+            <h2>{t("auth.welcome")}</h2>
+            <p>{t("auth.loginSubtitle")}</p>
           </div>
 
           <form onSubmit={handleSubmit} noValidate>
             <div className={styles.formGroup}>
-              <label htmlFor="email">Email Address</label>
+              <label htmlFor="email">{t("auth.email")}</label>
 
               <input
                 id="email"
                 type="email"
-                placeholder="Enter your email address"
+                placeholder={t("auth.emailPlaceholder")}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 autoComplete="email"
@@ -154,6 +133,16 @@ const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
 
             <div className={styles.formGroup}>
               <div className={styles.passwordLabel}>
+                <label htmlFor="password">{t("auth.password")}</label>
+                <button
+                  type="button"
+                  className={styles.forgotPassword}
+                  onClick={() =>
+                    setMessage("notices.recovery")
+                  }
+                >
+                  {t("auth.forgot")}
+                </button>
                 <label htmlFor="password">Password</label>
                 <Link
                     to="/forgot-password"
@@ -167,7 +156,7 @@ const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
+                  placeholder={t("auth.passwordPlaceholder")}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   autoComplete="current-password"
@@ -177,9 +166,9 @@ const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
                   type="button"
                   className={styles.showPassword}
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
                 >
-                  {showPassword ? "Hide" : "Show"}
+                  {showPassword ? t("auth.hide") : t("auth.show")}
                 </button>
               </div>
             </div>
@@ -210,33 +199,32 @@ const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
                 checked={rememberMe}
                 onChange={(event) => setRememberMe(event.target.checked)}
               />
-              <span>Remember Me</span>
+              <span>{t("auth.remember")}</span>
             </label>
 
             {error && (
               <div className={styles.errorMessage} role="alert">
-                {error}
+                {t(error)}
               </div>
             )}
 
             {message && (
               <div className={styles.successMessage} role="status">
-                {message}
+                {t(message)}
               </div>
             )}
-
-            <button   type="submit"   			className={styles.loginButton} disabled={isSubmitting}>
-	  {isSubmitting ? "Logging In..." : "Log In"}
-	</button>
+            <button type="submit" className={styles.loginButton} disabled={isSubmitting}>
+              {isSubmitting ? t("auth.loggingIn") : t("auth.login")}
+            </button>
           </form>
 
           <div className={styles.registerLink}>
-            Don't have an account?{" "}
-            <Link to="/register">Create an Account</Link>
+            {t("auth.noAccount")}{" "}
+            <Link to="/register">{t("auth.createLink")}</Link>
           </div>
 
           <div className={styles.securityNote}>
-            Your business financial information deserves privacy and security.
+            {t("auth.privacyNote")}
           </div>
         </div>
       </section>

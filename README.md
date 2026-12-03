@@ -21,7 +21,7 @@ Many small business owners struggle to know how much they are actually earning, 
 
 ## Local development
 
-Requirements: Node.js 20.19+ or 22.12+ with npm, and the .NET 10 SDK. Run the frontend and backend in separate terminals.
+Requirements: Node.js 22.12+ with npm, and the .NET 10 SDK. Run the frontend and backend in separate terminals.
 
 In terminal 1, starting from the repository root:
 
@@ -31,7 +31,7 @@ npm ci
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Open http://127.0.0.1:5173 or http://127.0.0.1:5173/dashboard. The dashboard's **Calculators** link opens the product profit calculator at http://127.0.0.1:5173/calculators/product-profit. The dashboard still displays placeholder values. Login and registration pages exist, but authentication is not connected yet.
+Open http://127.0.0.1:5173 or http://127.0.0.1:5173/dashboard. The dashboard's **Calculators** link opens the product profit calculator at http://127.0.0.1:5173/calculators/product-profit. The dashboard loads data from the backend. Registration, login, and profile pages use the same local API connection. All six current screens support English, Spanish, French, and Portuguese; the language selector preserves your choice across navigation and reloads.
 
 In terminal 2, from the repository root:
 
@@ -72,7 +72,7 @@ Additional request examples are in `backend/CashPilot.http`.
 
 ### Separate frontend and API hosting
 
-Locally, [Vite's development proxy](https://vite.dev/config/server-options#server-proxy) forwards `/api` to `http://localhost:5241`. For separate hosting, set `VITE_API_BASE_URL` to the API's HTTPS origin (without a trailing `/api`) **before building the frontend**; see `frontend/.env.example` and [Vite environment variables](https://vite.dev/guide/env-and-mode). Configure `Cors__AllowedOrigins__0` on the backend with the frontend origin, for example `https://cashpilot-ua1w.onrender.com`, without a trailing slash. Additional origins use `Cors__AllowedOrigins__1`, etc. This [CORS policy](https://learn.microsoft.com/en-us/aspnet/core/security/cors?view=aspnetcore-10.0) applies only to the calculator endpoint. The default is same-origin access.
+Locally, [Vite's development proxy](https://vite.dev/config/server-options#server-proxy) forwards `/api`, `/auth`, and `/profile/me` to `http://localhost:5241`. For separate hosting, set `VITE_API_BASE_URL` to the API's HTTPS origin (without a trailing `/api`) **before building the frontend**; see `frontend/.env.example` and [Vite environment variables](https://vite.dev/guide/env-and-mode). Configure `Cors__AllowedOrigins__0` on the backend with the frontend origin, for example `https://cashpilot-ua1w.onrender.com`, without a trailing slash. Additional origins use `Cors__AllowedOrigins__1`, etc. This [CORS policy](https://learn.microsoft.com/en-us/aspnet/core/security/cors?view=aspnetcore-10.0) applies only to the calculator endpoint. The default is same-origin access.
 
 ## Deployment Links
 - Frontend: [Render: https://cashpilot-ua1w.onrender.com](https://cashpilot-ua1w.onrender.com)

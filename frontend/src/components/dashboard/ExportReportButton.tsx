@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { sampleTransactions } from "../../data/sampleTransactions";
 import { exportReportCsv } from "../../utils/exportCsv";
@@ -11,6 +12,7 @@ import styles from "./ExportReportButton.module.scss";
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 function ExportReportButton() {
+  const { t } = useTranslation();
   // using sample data until the dashboard is connected to the backend
   const transactions = sampleTransactions;
   const [month, setMonth] = useState(
@@ -35,7 +37,7 @@ function ExportReportButton() {
         await exportReportPdf(report);
       }
     } catch {
-      setError("The report could not be exported. Please try again.");
+      setError("errors.export");
     } finally {
       setExporting(null);
     }
@@ -45,7 +47,7 @@ function ExportReportButton() {
     <div className={styles.exporter}>
       <div className={styles.controls}>
         <label className={styles.monthField} htmlFor="report-month">
-          <span>Report month</span>
+          <span>{t("reports.month")}</span>
           <input
             id="report-month"
             type="month"
@@ -64,7 +66,7 @@ function ExportReportButton() {
             onClick={() => handleExport("csv")}
             disabled={!hasData || exporting !== null}
           >
-            {exporting === "csv" ? "Exporting…" : "Export CSV"}
+            {exporting === "csv" ? t("reports.exporting") : t("reports.csv")}
           </button>
           <button
             type="button"
@@ -72,19 +74,19 @@ function ExportReportButton() {
             onClick={() => handleExport("pdf")}
             disabled={!hasData || exporting !== null}
           >
-            {exporting === "pdf" ? "Exporting…" : "Export PDF"}
+            {exporting === "pdf" ? t("reports.exporting") : t("reports.pdf")}
           </button>
         </div>
       </div>
 
       <p className={styles.status} role="status" aria-live="polite">
-        {!validMonth && "Choose a month to export."}
-        {validMonth && !hasData && "No transactions for this month."}
+        {!validMonth && t("reports.chooseMonth")}
+        {validMonth && !hasData && t("reports.empty")}
       </p>
 
       {error && (
         <p className={styles.error} role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

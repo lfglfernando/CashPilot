@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 
 import {
   BarChart,
@@ -12,6 +13,8 @@ import {
 
 import styles from "./FinancialCharts.module.scss";
 import type { MonthlyProfitLoss } from "../../services/dashboardService";
+import { currentLocale } from "../../i18n/format";
+import { formatMoney } from "../../utils/currency";
 
 interface FinancialChartsProps {
   data?: MonthlyProfitLoss[];
@@ -22,8 +25,10 @@ function FinancialCharts({
   data = [],
   loading = false,
 }: FinancialChartsProps) {
+  const { t, i18n } = useTranslation();
+  const locale = currentLocale(i18n.resolvedLanguage);
   const financialData = data.map((item) => ({
-    month: new Date(2000, item.month - 1).toLocaleString("en", {
+    month: new Date(2000, item.month - 1).toLocaleString(locale, {
       month: "short",
     }),
     income: item.revenue,
@@ -38,16 +43,16 @@ function FinancialCharts({
     <div className={styles.chartContainer}>
       <div className={styles.chartHeader}>
         <div>
-          <h3>Monthly Income vs Expenses</h3>
-          <p>Compare your business income and spending.</p>
+          <h3>{t("charts.title")}</h3>
+          <p>{t("charts.intro")}</p>
         </div>
       </div>
 
       <div className={styles.chart}>
         {loading ? (
           <div className={styles.chartEmpty}>
-            <h3>Loading chart...</h3>
-            <p>Please wait while your financial data is being retrieved.</p>
+            <h3>{t("charts.loading")}</h3>
+            <p>{t("charts.wait")}</p>
           </div>
         ) : hasFinancialData ? (
           <ResponsiveContainer width="100%" height="100%">
@@ -67,16 +72,13 @@ function FinancialCharts({
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(value) =>
-                  `$${Number(value).toLocaleString("en-US")}`
+                  new Intl.NumberFormat(locale, { notation: "compact", style: "currency", currency: "USD" }).format(Number(value))
                 }
               />
 
               <Tooltip
                 formatter={(value) =>
-                  `$${Number(value).toLocaleString("en-US", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}`
+                  formatMoney(Number(value), "USD", locale)
                 }
               />
 
@@ -84,14 +86,14 @@ function FinancialCharts({
 
               <Bar
                 dataKey="income"
-                name="Income"
+                name={t("common.income")}
                 fill="#2563eb"
                 radius={[5, 5, 0, 0]}
               />
 
               <Bar
                 dataKey="expenses"
-                name="Expenses"
+                name={t("common.expenses")}
                 fill="#ea580c"
                 radius={[5, 5, 0, 0]}
               />
@@ -100,10 +102,9 @@ function FinancialCharts({
         ) : (
           <div className={styles.chartEmpty}>
             <div>📊</div>
-            <h3>No financial data available</h3>
+            <h3>{t("charts.empty")}</h3>
             <p>
-              There are no income or expense records for this year.
-              Your chart will appear here once you record transactions.
+              {t("charts.emptyIntro")}
             </p>
           </div>
         )}
