@@ -16,6 +16,8 @@ function Login() {
   const registrationSuccess = (location.state as { registrationSuccess?: boolean } | null )?.registrationSuccess;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [twoFactorCode, setTwoFactorCode] = useState("");
+const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
@@ -141,6 +143,13 @@ function Login() {
                 >
                   {t("auth.forgot")}
                 </button>
+                <label htmlFor="password">Password</label>
+                <Link
+                    to="/forgot-password"
+                    className={styles.forgotPassword}
+                  >
+                    Forgot Password?
+                  </Link>
               </div>
 
               <div className={styles.passwordInput}>
@@ -163,6 +172,26 @@ function Login() {
                 </button>
               </div>
             </div>
+                        {requiresTwoFactor && (
+              <div className={styles.formGroup}>
+                <label htmlFor="twoFactorCode">
+                  Authenticator Code
+                </label>
+
+                <input
+                  id="twoFactorCode"
+                  type="text"
+                  placeholder="Enter your 6-digit code"
+                  value={twoFactorCode}
+                  onChange={(event) =>
+                    setTwoFactorCode(event.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
+                  maxLength={6}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                />
+              </div>
+            )}
 
             <label className={styles.rememberMe}>
               <input

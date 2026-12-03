@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "i18next": "^27.2.10",
+    "qrcode.react": "^4.2.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "react": "^19.3.1",

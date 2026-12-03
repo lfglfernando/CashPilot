@@ -1,4 +1,3 @@
-
 import API_BASE_URL from "./api";
 
 export interface DashboardSummary {
@@ -21,22 +20,31 @@ export async function getDashboardSummary(
   year: number,
   month: number
 ): Promise<DashboardSummary> {
+  const params = new URLSearchParams({
+    year: String(year),
+    month: String(month),
+  });
+
   const response = await fetch(
-    `${API_BASE_URL}/api/dashboard/summary?year=${year}&month=${month}`
+    `${API_BASE_URL}/api/dashboard/summary?${params}`
   );
 
   if (!response.ok) {
     throw new Error("errors.dashboard");
   }
 
-  return response.json();
+  return response.json() as Promise<DashboardSummary>;
 }
 
 export async function getMonthlyProfitLoss(
   year: number
 ): Promise<MonthlyProfitLoss[]> {
+  const params = new URLSearchParams({
+    year: String(year),
+  });
+
   const response = await fetch(
-    `${API_BASE_URL}/api/dashboard/monthly-profit-loss?year=${year}`
+    `${API_BASE_URL}/api/dashboard/monthly-profit-loss?${params}`
   );
 
   if (!response.ok) {
@@ -44,5 +52,10 @@ export async function getMonthlyProfitLoss(
   }
 
   const data = await response.json();
-  return data.months;
+
+  if (!Array.isArray(data.months)) {
+    throw new Error("Invalid monthly profit and loss response");
+  }
+
+  return data.months as MonthlyProfitLoss[];
 }

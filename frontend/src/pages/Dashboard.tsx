@@ -286,6 +286,8 @@ function Dashboard() {
               </p>
             </div>
           )}
+
+          <ExportReportButton />
         </section>
       </main>
     </div>
