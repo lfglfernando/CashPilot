@@ -6,6 +6,7 @@ using CashPilot.Models;
 using CashPilot.Services;
 using CashPilot.Endpoints;
 using CashPilot.Calculators;
+using CashPilot.Products;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -67,7 +68,6 @@ builder.Services
 builder.Services.AddTransient<EmailService>();
 builder.Services.AddAuthorization();
 
-// OpenAPI
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -372,6 +372,8 @@ app.MapPut("/profile/me/photo", async (
 TransactionCategory.MapRoutes(ref app);
 Transaction.MapRoutes(ref app);
 
+app.MapProductProfitCalculator();
+app.MapProductEndpoints();
 // Dashboard API endpoints
 DashboardEndpoints.MapRoutes(app);
 
