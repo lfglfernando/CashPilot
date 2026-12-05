@@ -125,7 +125,18 @@
     "checkAmounts": "Vérifiez les montants ci-dessous.",
     "calculator": "Impossible de terminer le calcul. Réessayez.",
     "calculatorResponse": "La calculatrice a renvoyé une réponse inattendue. Réessayez.",
-    "export": "Impossible d’exporter le rapport. Réessayez."
+    "export": "Impossible d’exporter le rapport. Réessayez.",
+    "calculatorLogin": "Connectez-vous pour utiliser la calculatrice.",
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "sessionCheck": "Impossible de vérifier votre session. Rechargez la page.",
+    "productsLogin": "Connectez-vous pour enregistrer et comparer vos produits.",
+    "productDetails": "Vérifiez les informations du produit.",
+    "productMissing": "Ce produit n’existe plus. Rechargez vos produits.",
+    "products": "Impossible de mettre à jour ou de charger vos produits. Réessayez.",
+    "productResponse": "Réponse inattendue du serveur. Rechargez vos produits.",
+    "productsLoad": "Impossible de charger vos produits. Essayez de les recharger.",
+    "productsNetwork": "Impossible de joindre le serveur. Rechargez vos produits avant de réessayer.",
+    "productName": "Saisissez un nom de produit de 1 à 120 caractères."
   },
   "common": {
     "month": "Mois",
@@ -201,7 +212,8 @@
     "how": "Comment ça marche",
     "profitFormula": "Bénéfice par unité = prix de vente − coût par unité",
     "marginFormula": "Marge bénéficiaire = (bénéfice par unité ÷ prix de vente) × 100",
-    "marginHint": "La marge est le pourcentage du prix de vente conservé après déduction des coûts saisis."
+    "marginHint": "La marge est le pourcentage du prix de vente conservé après déduction des coûts saisis.",
+    "loading": "Chargement de votre calculatrice…"
   },
   "charts": {
     "title": "Revenus et dépenses mensuels",
@@ -229,5 +241,40 @@
     "description": "Description",
     "amount": "Montant",
     "generated": "Généré par CashPilot le {{date}} · Page {{page}} sur {{total}}"
+  },
+  "products": {
+    "title": "Comparer les produits",
+    "intro": "Enregistrez vos produits et comparez ce que vous gagnez par unité.",
+    "loading": "Chargement de vos produits…",
+    "reload": "Recharger les produits",
+    "editTitle": "Modifier le produit",
+    "addTitle": "Ajouter un produit",
+    "name": "Nom du produit",
+    "nameExample": "Ex. Sachet de café",
+    "hint": "Incluez tous les coûts par unité. Les montants sont en USD et acceptent jusqu’à deux décimales.",
+    "saving": "Enregistrement…",
+    "update": "Mettre à jour le produit",
+    "save": "Enregistrer le produit",
+    "cancel": "Annuler la modification",
+    "yours": "Vos produits ({{count}})",
+    "order": "La marge la plus élevée en premier. Le bénéfice par unité départage les égalités.",
+    "empty": "Aucun produit enregistré",
+    "emptyIntro": "Ajoutez votre premier produit ci-dessus. Enregistrez-en au moins deux pour comparer leurs marges.",
+    "oneMore": "Ajoutez un autre produit pour comparer les marges.",
+    "table": "Tableau comparatif des produits",
+    "caption": "Produits enregistrés classés par marge décroissante. Tous les montants sont en USD.",
+    "product": "Produit",
+    "selling": "Prix de vente",
+    "cost": "Coût par unité",
+    "actions": "Actions",
+    "highest": "Marge la plus élevée",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "editName": "Modifier {{name}}",
+    "deleteName": "Supprimer {{name}}",
+    "confirmDelete": "Supprimer « {{name}} » ? Il sera retiré de vos produits enregistrés.",
+    "saved": "{{name}} enregistré.",
+    "updated": "{{name}} mis à jour.",
+    "deleted": "{{name}} supprimé."
   }
 }

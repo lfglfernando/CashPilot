@@ -125,7 +125,18 @@
     "checkAmounts": "Verifique os valores abaixo.",
     "calculator": "Não foi possível concluir o cálculo. Tente novamente.",
     "calculatorResponse": "A calculadora retornou uma resposta inesperada. Tente novamente.",
-    "export": "Não foi possível exportar o relatório. Tente novamente."
+    "export": "Não foi possível exportar o relatório. Tente novamente.",
+    "calculatorLogin": "Entre para usar a calculadora.",
+    "sessionExpired": "Sua sessão expirou. Entre novamente.",
+    "sessionCheck": "Não foi possível verificar sua sessão. Recarregue a página.",
+    "productsLogin": "Entre para salvar e comparar seus produtos.",
+    "productDetails": "Confira os dados do produto.",
+    "productMissing": "Este produto não existe mais. Recarregue seus produtos.",
+    "products": "Não foi possível atualizar ou carregar seus produtos. Tente novamente.",
+    "productResponse": "Resposta inesperada do servidor. Recarregue seus produtos.",
+    "productsLoad": "Não foi possível carregar seus produtos. Tente recarregá-los.",
+    "productsNetwork": "Não foi possível conectar ao servidor. Recarregue seus produtos antes de tentar novamente.",
+    "productName": "Digite um nome de produto com 1 a 120 caracteres."
   },
   "common": {
     "month": "Mês",
@@ -201,7 +212,8 @@
     "how": "Como funciona",
     "profitFormula": "Lucro por unidade = preço de venda − custo por unidade",
     "marginFormula": "Margem de lucro = (lucro por unidade ÷ preço de venda) × 100",
-    "marginHint": "A margem é a porcentagem do preço de venda que você mantém após descontar os custos informados."
+    "marginHint": "A margem é a porcentagem do preço de venda que você mantém após descontar os custos informados.",
+    "loading": "Carregando sua calculadora…"
   },
   "charts": {
     "title": "Receitas e despesas mensais",
@@ -229,5 +241,40 @@
     "description": "Descrição",
     "amount": "Valor",
     "generated": "Gerado pelo CashPilot em {{date}} · Página {{page}} de {{total}}"
+  },
+  "products": {
+    "title": "Comparar produtos",
+    "intro": "Salve seus produtos e compare quanto você ganha por unidade.",
+    "loading": "Carregando seus produtos…",
+    "reload": "Recarregar produtos",
+    "editTitle": "Editar produto",
+    "addTitle": "Adicionar um produto",
+    "name": "Nome do produto",
+    "nameExample": "Ex. Pacote de café",
+    "hint": "Inclua todos os custos de uma unidade. Os valores estão em USD e aceitam até duas casas decimais.",
+    "saving": "Salvando alterações…",
+    "update": "Atualizar produto",
+    "save": "Salvar produto",
+    "cancel": "Cancelar edição",
+    "yours": "Seus produtos ({{count}})",
+    "order": "Maior margem primeiro. O lucro por unidade desempata.",
+    "empty": "Nenhum produto salvo ainda",
+    "emptyIntro": "Adicione seu primeiro produto acima. Salve pelo menos dois para comparar suas margens.",
+    "oneMore": "Adicione outro produto para comparar margens.",
+    "table": "Tabela de comparação de produtos",
+    "caption": "Produtos salvos classificados por margem de lucro, da maior para a menor. Todos os valores estão em USD.",
+    "product": "Produto",
+    "selling": "Preço de venda",
+    "cost": "Custo por unidade",
+    "actions": "Ações",
+    "highest": "Maior margem",
+    "edit": "Editar",
+    "delete": "Excluir",
+    "editName": "Editar {{name}}",
+    "deleteName": "Excluir {{name}}",
+    "confirmDelete": "Excluir \"{{name}}\"? Ele será removido dos seus produtos salvos.",
+    "saved": "{{name}} salvo.",
+    "updated": "{{name}} atualizado.",
+    "deleted": "{{name}} excluído."
   }
 }

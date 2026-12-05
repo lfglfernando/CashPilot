@@ -125,7 +125,18 @@
     "checkAmounts": "Revisa los importes indicados.",
     "calculator": "No se pudo completar el cálculo. Inténtalo de nuevo.",
     "calculatorResponse": "La calculadora devolvió una respuesta inesperada. Inténtalo de nuevo.",
-    "export": "No se pudo exportar el informe. Inténtalo de nuevo."
+    "export": "No se pudo exportar el informe. Inténtalo de nuevo.",
+    "calculatorLogin": "Inicia sesión para usar la calculadora.",
+    "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
+    "sessionCheck": "No se pudo verificar tu sesión. Recarga la página.",
+    "productsLogin": "Inicia sesión para guardar y comparar tus productos.",
+    "productDetails": "Revisa los datos del producto.",
+    "productMissing": "Este producto ya no existe. Recarga tus productos.",
+    "products": "No se pudieron actualizar o cargar tus productos. Inténtalo de nuevo.",
+    "productResponse": "Respuesta inesperada del servidor. Recarga tus productos.",
+    "productsLoad": "No se pudieron cargar tus productos. Intenta recargarlos.",
+    "productsNetwork": "No se pudo conectar con el servidor. Recarga tus productos antes de volver a intentarlo.",
+    "productName": "Ingresa un nombre de producto de 1 a 120 caracteres."
   },
   "common": {
     "month": "Mes",
@@ -201,7 +212,8 @@
     "how": "Cómo funciona",
     "profitFormula": "Ganancia por unidad = precio de venta − costo por unidad",
     "marginFormula": "Margen de ganancia = (ganancia por unidad ÷ precio de venta) × 100",
-    "marginHint": "El margen es el porcentaje del precio de venta que conservas después de descontar los costos indicados."
+    "marginHint": "El margen es el porcentaje del precio de venta que conservas después de descontar los costos indicados.",
+    "loading": "Cargando tu calculadora…"
   },
   "charts": {
     "title": "Ingresos y gastos mensuales",
@@ -229,5 +241,40 @@
     "description": "Descripción",
     "amount": "Importe",
     "generated": "Generado por CashPilot el {{date}} · Página {{page}} de {{total}}"
+  },
+  "products": {
+    "title": "Comparar productos",
+    "intro": "Guarda tus productos y compara cuánto ganas por cada unidad.",
+    "loading": "Cargando tus productos…",
+    "reload": "Recargar productos",
+    "editTitle": "Editar producto",
+    "addTitle": "Agregar un producto",
+    "name": "Nombre del producto",
+    "nameExample": "Ej. Bolsa de café",
+    "hint": "Incluye todos los costos de una unidad. Los importes están en USD y admiten hasta dos decimales.",
+    "saving": "Guardando cambios…",
+    "update": "Actualizar producto",
+    "save": "Guardar producto",
+    "cancel": "Cancelar edición",
+    "yours": "Tus productos ({{count}})",
+    "order": "Primero el margen más alto. La ganancia por unidad deshace los empates.",
+    "empty": "Todavía no hay productos guardados",
+    "emptyIntro": "Agrega tu primer producto arriba. Guarda al menos dos para comparar sus márgenes.",
+    "oneMore": "Agrega otro producto para comparar márgenes.",
+    "table": "Tabla de comparación de productos",
+    "caption": "Productos guardados ordenados de mayor a menor margen de ganancia. Todos los importes están en USD.",
+    "product": "Producto",
+    "selling": "Precio de venta",
+    "cost": "Costo por unidad",
+    "actions": "Acciones",
+    "highest": "Mayor margen",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "editName": "Editar {{name}}",
+    "deleteName": "Eliminar {{name}}",
+    "confirmDelete": "¿Eliminar \"{{name}}\"? Se quitará de tus productos guardados.",
+    "saved": "{{name}} guardado.",
+    "updated": "{{name}} actualizado.",
+    "deleted": "{{name}} eliminado."
   }
 }

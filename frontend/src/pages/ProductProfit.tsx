@@ -1,28 +1,17 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import DashboardSidebar from "../components/dashboard/DashboardSidebar";
+import DashboardPage from "../components/dashboard/DashboardPage";
 import {
   calculateProductProfit,
+  checkCalculatorSession,
   ProfitCalculationError,
   type ProfitErrors,
   type ProfitResult,
 } from "../api/productProfit";
+import { validateAmount } from "../utils/validateAmount";
 import styles from "./ProductProfit.module.scss";
 import { currentLocale, formatPercent, normalizeAmount } from "../i18n/format";
 import { formatMoney } from "../utils/currency";
-
-function validateAmount(value: string, isSellingPrice: boolean): string | undefined {
-  value = normalizeAmount(value);
-  if (!value.trim()) return "errors.amountRequired";
-  const amount = Number(value);
-  if (!Number.isFinite(amount)) return "errors.amount";
-  if (isSellingPrice && amount <= 0) return "errors.sellingPositive";
-  if (!isSellingPrice && amount < 0) return "errors.costNegative";
-  if (amount > 1_000_000_000) return "errors.amountMax";
-  if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(value)) {
-    return "errors.decimals";
-  }
-}
 
 function ProductProfit() {
   const { t, i18n } = useTranslation();
@@ -34,11 +23,28 @@ function ProductProfit() {
   const [errorMessage, setErrorMessage] = useState("");
   const [result, setResult] = useState<ProfitResult | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [sessionReady, setSessionReady] = useState(false);
+  const [sessionError, setSessionError] = useState("");
   const sellingPriceInput = useRef<HTMLInputElement>(null);
   const costPriceInput = useRef<HTMLInputElement>(null);
   const request = useRef<AbortController | null>(null);
 
   useEffect(() => () => request.current?.abort(), []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    checkCalculatorSession(controller.signal)
+      .then(() => { if (!controller.signal.aborted) setSessionReady(true); })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          setSessionError(error instanceof ProfitCalculationError
+            ? error.message : "errors.sessionCheck");
+        }
+      })
+      .finally(() => { if (!controller.signal.aborted) setCheckingSession(false); });
+    return () => controller.abort();
+  }, []);
 
   function updateAmount(field: "sellingPrice" | "costPrice", value: string) {
     if (field === "sellingPrice") setSellingPrice(value);
@@ -50,7 +56,7 @@ function ProductProfit() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isCalculating) return;
+    if (isCalculating || !sessionReady) return;
 
     const nextErrors = {
       sellingPrice: validateAmount(sellingPrice, true),
@@ -76,6 +82,11 @@ function ProductProfit() {
     } catch (error) {
       if (controller.signal.aborted) return;
       if (error instanceof ProfitCalculationError) {
+        if (error.status === 401) {
+          setSessionReady(false);
+          setSessionError(error.message);
+          return;
+        }
         setErrors(error.fieldErrors);
         setErrorMessage(error.message);
       } else {
@@ -100,15 +111,16 @@ function ProductProfit() {
     : null;
 
   return (
-    <div className={styles.layout}>
-      <DashboardSidebar />
-      <main className={styles.page}>
-        <header className={styles.header}>
-          <p className={styles.eyebrow}>{t("calculator.eyebrow")}</p>
-          <h1>{t("calculator.title")}</h1>
-          <p>{t("calculator.intro")}</p>
-        </header>
-
+    <DashboardPage
+      title={t("calculator.title")}
+      description={t("calculator.intro")}
+      className={styles.page}
+      error={sessionError ? t(sessionError) : ""}
+      action={!sessionReady ? { label: t("navigation.login"), to: "/login" } : undefined}
+    >
+      {checkingSession && <p role="status">{t("calculator.loading")}</p>}
+      {sessionReady && (
+        <>
         <div className={styles.columns}>
           <section className={styles.panel} aria-labelledby="product-details-title">
             <h2 id="product-details-title">{t("calculator.details")}</h2>
@@ -201,8 +213,9 @@ function ProductProfit() {
           <p>{t("calculator.marginFormula")}</p>
           <p className={styles.hint}>{t("calculator.marginHint")}</p>
         </section>
-      </main>
-    </div>
+        </>
+      )}
+    </DashboardPage>
   );
 }
 

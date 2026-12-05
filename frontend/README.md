@@ -2,8 +2,8 @@
 
 ## Multilingual interface
 
-All six current routes (home, login, registration, dashboard, profile, and product
-profit calculator) support English (`en`), Spanish (`es`), French (`fr`), and
+Seven routes (home, login, registration, dashboard, profile, product profit
+calculator, and product comparison) support English (`en`), Spanish (`es`), French (`fr`), and
 Portuguese (`pt`). The selector changes visible text, validation messages,
 loading/empty states, chart labels, and financial formatting immediately, without
 clearing entered form values or calculation results. Navigation and reloads retain
@@ -12,7 +12,7 @@ and fallback. The document's `lang` attribute follows the selection. If browser
 storage is blocked, language switching still works for the current page session.
 
 Amounts remain USD; changing languages does not convert currencies. Display
-locales are `en-US`, `es-ES`, `fr-FR`, and `pt-BR`. The calculator accepts either a
+locales are `en-US`, `es-ES`, `fr-FR`, and `pt-BR`. The calculator and product forms accept either a
 point or comma as the decimal separator, up to two decimal places. Grouping
 separators are not accepted in inputs, avoiding ambiguous financial amounts.
 
@@ -26,20 +26,26 @@ The existing CSV/PDF export helpers localize labels and transaction types. PDF
 amounts and dates use the selected locale; CSV dates and numeric amounts keep
 ISO dates and decimal points for machine-readable imports. CSV escaping and
 formula protection remain in place. Export helpers capture the selected language
-at the start of the export. `ExportReportButton` currently uses sample transactions even though it is now
-mounted on the dashboard; connecting it to real transaction reports is separate
+at the start of the export. `ExportReportButton` currently uses sample transactions
+even though it is now mounted on the dashboard; connecting it to real transaction reports is separate
 product work. Main also adds password recovery, authenticator setup, editable
 profiles, and protected transaction CRUD. Those newer screens still contain some
-English text; the existing six-screen translations are preserved. Login keeps
+English text; the existing translations are preserved. Login keeps
 the two-factor challenge and the functional password recovery link. Transaction
 requests wait for the server before reloading and show failures without discarding
 the form.
 
+Saved products require login and belong to the current user. The comparison
+page ranks products by margin, then profit per unit, and translates its forms,
+validation, confirmations, and status messages in all four languages. The
+calculator now also requires a valid session, as introduced in the merged feature.
+
 ## API configuration
 
 All frontend requests share `VITE_API_BASE_URL` from `src/services/api.ts`. Leave
-it empty for local development: Vite proxies `/api`, `/auth`, and `/profile/me`
-(including photo updates) and `/transaction/` and `/transcat/` to `http://localhost:5241`. Set it to the API origin
+it empty for local development: Vite proxies `/api`, `/auth`, `/profile/me`
+(including photo updates), `/transaction/`, and `/transcat/` to
+`http://localhost:5241`. Set it to the API origin
 before building for separate hosting, and configure the backend's CORS policies
 for the corresponding frontend origin.
 
@@ -67,7 +73,7 @@ Then, from `frontend`:
 npm run test:i18n:browser
 ```
 
-The suite checks all six routes and four languages at 320, 375, 768, and 1280 px;
+The suite checks all seven routes and four languages at 320, 375, 768, and 1280 px;
 validation, language persistence, blocked storage, calculator results, and CSV/PDF
 exports. API responses are simulated, so the default suite creates no accounts.
 It closes only its test tab. Mobile screenshots are saved under `/tmp/cashpilot-*`.
@@ -86,10 +92,12 @@ Then run from `frontend`:
 npm run test:i18n:browser -- http://127.0.0.1:9223 http://127.0.0.1:5174 --real-api
 ```
 
-The opt-in `--real-api` check creates a test account in that local database and
+The opt-in `--real-api` check creates test accounts in that local database and
 checks registration, login, profile, the seeded November 2026 dashboard, and
 product-profit calculation and transaction creation, editing, and deletion through
-Vite. Use a disposable backend for this mode.
+Vite. It also exercises saved-product CRUD, ranking, decimal validation, language
+switches with retained form values, and isolation between two users. Use a
+disposable backend for this mode.
 
 ## Vite template reference
 

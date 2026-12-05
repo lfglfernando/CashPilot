@@ -1,10 +1,9 @@
 import { useTranslation } from "react-i18next";
 
 import { useEffect, useState, type ChangeEvent } from "react";
-import { Link } from "react-router-dom";
-import API_BASE_URL from "../services/api";
 import { getAccessToken } from "../services/authStorage";
-import DashboardSidebar from "../components/dashboard/DashboardSidebar";
+import API_BASE_URL from "../services/api";
+import DashboardPage from "../components/dashboard/DashboardPage";
 import styles from "./Profile.module.scss";
 import AuthenticatorSetup from "./AuthenticatorSetup";
 
@@ -179,24 +178,13 @@ function Profile() {
   }
 
   return (
-    <div className={styles.layout}>
-      <DashboardSidebar />
-
-      <main className={styles.profilePage}>
-        <header className={styles.header}>
-          <div>
-            <h1>{t("profile.title")}</h1>
-            <p>{t("profile.intro")}</p>
-          </div>
-
-          <Link to="/dashboard" className={styles.backLink}>
-            {t("profile.back")}
-          </Link>
-        </header>
+    <DashboardPage
+      title={t("profile.title")}
+      description={t("profile.intro")}
+      error={error ? t(error) : ""}
+    >
 
         {loading && <p>{t("profile.loading")}</p>}
-
-        {error && <div className={styles.error} role="alert">{t(error)}</div>}
         {success && <div className={styles.success} role="status">{t(success)}</div>}
 
         {profile && !loading && (
@@ -305,8 +293,7 @@ function Profile() {
             />
           </>
         )}  
-      </main>
-    </div>
+    </DashboardPage>
   );
 }
 

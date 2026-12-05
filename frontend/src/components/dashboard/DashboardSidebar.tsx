@@ -110,6 +110,16 @@ function DashboardSidebar() {
           <span aria-hidden="true">▣</span>
           {t("navigation.calculators")}
         </NavLink>
+        <NavLink
+          to="/products/compare"
+          title={t("products.title")}
+          className={({ isActive }) =>
+            isActive ? "sidebar-link active" : "sidebar-link"
+          }
+        >
+          <span aria-hidden="true">⇆</span>
+          {t("products.title")}
+        </NavLink>
 
         <NavLink
           to="/profile"

@@ -123,6 +123,8 @@ cdp.on("Fetch.requestPaused", async ({ requestId, request }) => {
         responseCode = 400;
         data = { message: "Email 'ana@example.test' is already taken." };
       } else data = { message: "Account created successfully." };
+    } else if (path === "/api/products/") {
+      data = [{ id: "sample-product", name: "Café", sellingPrice: 50.5, costPrice: 30.25, profitPerUnit: 20.25, profitMarginPercent: 40.1 }];
     } else if (path === "/api/dashboard/summary") {
       data = { totalRevenue: 12345.67, totalExpenses: 2345.67, netProfit: 10000, profitMargin: 81 };
     } else if (path === "/api/dashboard/monthly-profit-loss") {
@@ -141,7 +143,13 @@ cdp.on("Fetch.requestPaused", async ({ requestId, request }) => {
       responseHeaders: [{ name: "Content-Type", value: "application/json" }],
       body: Buffer.from(JSON.stringify(data)).toString("base64"),
     });
-  } catch (error) { requestFailures.push(error.message); }
+  } catch (error) {
+    // Navigation or Fetch.disable can cancel a paused request before fulfillment.
+    // Chrome discards that interception ID; application exceptions are checked separately.
+    if (!error.message.includes('"code":-32602,"message":"Invalid InterceptionId."')) {
+      requestFailures.push(error.message);
+    }
+  }
 });
 
 async function navigate(path, selector = "h1") {
@@ -187,6 +195,7 @@ try {
     ["/", "home", "title"], ["/login", "auth", "loginTitle"],
     ["/register", "auth", "registerTitle"], ["/dashboard", "dashboard", "title"],
     ["/profile", "profile", "title"], ["/calculators/product-profit", "calculator", "title"],
+    ["/products/compare", "products", "title"],
   ];
   for (const code of ["en", "es", "fr", "pt"]) {
     await language(code);
@@ -195,6 +204,8 @@ try {
       await navigate(path);
       await textVisible(dictionaries[code][group][key]);
       if (path === "/profile") await textVisible("Ana García");
+      if (path === "/products/compare") await textVisible("Café");
+      if (path === "/calculators/product-profit") await cdp.until(() => !!document.querySelector("#selling-price"), "calculator session");
       if (path === "/dashboard") {
         await textVisible(dictionaries[code].charts.title);
         const locale = { en: "en-US", es: "es-ES", fr: "fr-FR", pt: "pt-BR" }[code];
@@ -207,7 +218,7 @@ try {
         assert(overflow.document <= overflow.viewport + 1, `${code} ${path} ${width}px: ${JSON.stringify(overflow)}`);
       }
     }
-    console.log(`PASS ${code}: six routes, translated data and four viewport widths`);
+    console.log(`PASS ${code}: seven routes, translated data and four viewport widths`);
   }
 
   await navigate("/login");
@@ -254,7 +265,7 @@ try {
   await textVisible(dictionaries.pt.notices.registered);
   console.log("PASS registration validation, server errors and translated success notice");
 
-  await navigate("/calculators/product-profit");
+  await navigate("/calculators/product-profit", "#selling-price");
   await language("es");
   await submit();
   await textVisible(dictionaries.es.errors.amountRequired);
@@ -384,7 +395,7 @@ try {
     });
     await textVisible("2341,56");
     assert.equal(await cdp.evaluate(() => !!document.querySelector('[role="alert"]')), false);
-    await navigate("/calculators/product-profit");
+    await navigate("/calculators/product-profit", "#selling-price");
     await input("#selling-price", "50,50");
     await input("#cost-price", "30,25");
     await submit();
@@ -412,6 +423,104 @@ try {
     await cdp.evaluate(() => [...document.querySelectorAll("tbody tr")].find(row => !row.hidden && row.textContent.includes("Updated integration transaction")).querySelectorAll("button")[1].click());
     await cdp.until(() => !!document.querySelector("tbody") && !document.querySelector("tbody").textContent.includes("Updated integration transaction"), "deleted transaction");
     console.log("PASS real transaction create, list, update and delete through Vite");
+
+    await navigate("/products/compare", "#product-name");
+    await textVisible(dictionaries.es.products.empty);
+    await submit();
+    await textVisible(dictionaries.es.errors.productName);
+    await language("fr");
+    await textVisible(dictionaries.fr.errors.productName);
+    await language("es");
+    for (const [name, selling, cost] of [["Coffee", "50,50", "30,25"], ["Tea", "100", "20"], ["Loss", "20", "50"], ["Break even", "20", "20"]]) {
+      await input("#product-name", name);
+      await input("#product-selling-price", selling);
+      await input("#product-cost-price", cost);
+      await submit();
+      await textVisible(dictionaries.es.products.saved.replace("{{name}}", name));
+    }
+    const names = () => [...document.querySelectorAll("tbody th")].map(el => el.firstChild.textContent);
+    assert.deepEqual(await cdp.evaluate(names), ["Tea", "Coffee", "Break even", "Loss"]);
+    for (const code of ["en", "es", "fr", "pt"]) {
+      await language(code);
+      await textVisible(dictionaries[code].products.title);
+      await textVisible(dictionaries[code].products.highest);
+      await textVisible(dictionaries[code].calculator.loss);
+      await textVisible(dictionaries[code].calculator.breakEven);
+      await textVisible(dictionaries[code].products.saved.replace("{{name}}", "Break even"));
+      const locale = { en: "en-US", es: "es-ES", fr: "fr-FR", pt: "pt-BR" }[code];
+      await textVisible(new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }).format(20.25));
+      await textVisible(new Intl.NumberFormat(locale, { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(0.401));
+      for (const width of [320, 375, 768, 1280]) {
+        await cdp.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 });
+        assert(await cdp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${code}: comparison table overflows viewport at ${width}`);
+      }
+    }
+    await language("es");
+    await cdp.evaluate(() => [...document.querySelectorAll("tbody tr")].find(row => row.textContent.includes("Coffee")).querySelector("button").click());
+    await input("#product-cost-price", "0.001");
+    await submit();
+    await textVisible(dictionaries.es.errors.decimals);
+    await input("#product-cost-price", "60");
+    await language("fr");
+    assert.equal(await cdp.evaluate(() => document.querySelector("#product-name").value), "Coffee");
+    await submit();
+    await textVisible(dictionaries.fr.products.updated.replace("{{name}}", "Coffee"));
+    await navigate("/products/compare", "#product-name");
+    await textVisible("Coffee");
+    assert.deepEqual(await cdp.evaluate(names), ["Tea", "Break even", "Coffee", "Loss"]);
+    await language("es");
+    await screenshot("compare-products-es");
+    const access = await cdp.evaluate(async () => {
+      const token = localStorage.getItem("cashPilotToken") || sessionStorage.getItem("cashPilotToken");
+      const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+      const products = await (await fetch("/api/products/", { headers })).json();
+      const id = products[0].id;
+      const anon = await fetch("/api/products/");
+      const anonCalc = await fetch("/api/calculators/product-profit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sellingPrice: 50, costPrice: 30 }) });
+      const invalid = await fetch("/api/products/", { method: "POST", headers, body: JSON.stringify({ name: "Invalid", sellingPrice: 0, costPrice: -1 }) });
+      const invalidDecimals = await fetch("/api/products/", { method: "POST", headers, body: JSON.stringify({ name: "Invalid", sellingPrice: 50, costPrice: 0.001 }) });
+      const email = `isolation-${Date.now()}@example.test`;
+      const registration = await fetch("/auth/register-custom", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fullName: "Isolation test", email, password: "TestPassword123" }) });
+      const login = await fetch("/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password: "TestPassword123" }) });
+      const otherToken = (await login.json()).accessToken;
+      const otherHeaders = { Authorization: `Bearer ${otherToken}`, "Content-Type": "application/json" };
+      const otherList = await (await fetch("/api/products/", { headers: otherHeaders })).json();
+      const denied = [];
+      for (const method of ["GET", "PUT", "DELETE"]) {
+        const response = await fetch(`/api/products/${id}`, { method, headers: otherHeaders, ...(method === "PUT" ? { body: JSON.stringify({ name: "Forbidden", sellingPrice: 50, costPrice: 30 }) } : {}) });
+        denied.push(response.status);
+      }
+      const unchanged = await (await fetch(`/api/products/${id}`, { headers })).json();
+      return { anon: anon.status, anonCalc: anonCalc.status, invalid: invalid.status, invalidDecimals: invalidDecimals.status, registration: registration.status, login: login.status, otherList, denied, unchanged: unchanged.name };
+    });
+    assert.equal(access.anon, 401);
+    assert.equal(access.anonCalc, 401);
+    assert.equal(access.invalid, 400);
+    assert.equal(access.invalidDecimals, 400);
+    assert.equal(access.registration, 200);
+    assert.equal(access.login, 200);
+    assert.deepEqual(access.otherList, []);
+    assert.deepEqual(access.denied, [404, 404, 404]);
+    assert.equal(access.unchanged, "Tea");
+    for (const name of ["Coffee", "Tea", "Loss", "Break even"]) {
+      const dialog = cdp.once("Page.javascriptDialogOpening");
+      const click = cdp.evaluate((name) => [...document.querySelectorAll("tbody tr")].find(row => row.querySelector("th").firstChild.textContent === name).querySelectorAll("button")[1].click(), name);
+      const opened = await dialog;
+      assert.equal(opened.message, dictionaries.es.products.confirmDelete.replace("{{name}}", name));
+      await cdp.send("Page.handleJavaScriptDialog", { accept: true });
+      await click;
+      await textVisible(dictionaries.es.products.deleted.replace("{{name}}", name));
+    }
+    await textVisible(dictionaries.es.products.empty);
+    await cdp.evaluate(() => { localStorage.removeItem("cashPilotToken"); sessionStorage.removeItem("cashPilotToken"); });
+    await navigate("/products/compare");
+    await textVisible(dictionaries.es.errors.productsLogin);
+    assert.equal(await cdp.evaluate(() => !!document.querySelector("form")), false);
+    await navigate("/calculators/product-profit");
+    await textVisible(dictionaries.es.errors.calculatorLogin);
+    assert.equal(await cdp.evaluate(() => !!document.querySelector("form")), false);
+    console.log("PASS real products: multilingual CRUD, comma decimals, validation, ranking, persistence, responsive table and user isolation");
+
   }
   assert.deepEqual(exceptions, []);
   assert.deepEqual(requestFailures, []);
