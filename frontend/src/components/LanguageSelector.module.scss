@@ -1,0 +1,44 @@
+.selector {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  label {
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  select {
+    max-width: 100%;
+    padding: 7px;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #263449;
+
+    &:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.sidebar {
+  margin: 0 0 20px;
+
+  @media (max-width: 480px) {
+    label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    select {
+      padding: 7px 0;
+      font-size: 11px;
+    }
+  }
+}

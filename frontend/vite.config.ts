@@ -22,6 +22,8 @@ export default defineConfig({
       '/api': apiProxy,
       '/auth': apiProxy,
       '/profile/me': apiProxy,
+      '/transaction/': apiProxy,
+      '/transcat/': apiProxy,
     },
   },
 })

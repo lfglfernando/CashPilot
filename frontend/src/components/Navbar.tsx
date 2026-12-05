@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import LanguageSelector from "./LanguageSelector";
 import styles from "./Navbar.module.scss";
 
 function Navbar() {
+  const { t } = useTranslation();
   return (
     <header className={styles.navbar}>
       <div className={styles.container}>
@@ -13,19 +16,20 @@ function Navbar() {
 
         {/* Navigation links */}
         <nav className={styles.links}>
-          <Link to="/">Home</Link>
-          <a href="#features">Features</a>
-          <a href="#about">About</a>
+          <Link to="/">{t("navigation.home")}</Link>
+          <a href="#features">{t("navigation.features")}</a>
+          <a href="#about">{t("navigation.about")}</a>
         </nav>
 
         {/* Authentication buttons */}
         <div className={styles.actions}>
+          <LanguageSelector />
           <Link to="/login" className={styles.loginButton}>
-            Login
+            {t("navigation.login")}
           </Link>
 
           <Link to="/register" className={styles.registerButton}>
-            Get Started
+            {t("navigation.getStarted")}
           </Link>
         </div>
 

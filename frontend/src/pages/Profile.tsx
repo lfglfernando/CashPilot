@@ -1,5 +1,7 @@
+import { useTranslation } from "react-i18next";
 
 import { useEffect, useState, type ChangeEvent } from "react";
+import { getAccessToken } from "../services/authStorage";
 import API_BASE_URL from "../services/api";
 import DashboardPage from "../components/dashboard/DashboardPage";
 import styles from "./Profile.module.scss";
@@ -15,6 +17,7 @@ interface UserProfile {
 }
 
 function Profile() {
+  const { t } = useTranslation();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -24,12 +27,10 @@ function Profile() {
 
   useEffect(() => {
     async function loadProfile() {
-      const token =
-        localStorage.getItem("cashPilotToken") ||
-        sessionStorage.getItem("cashPilotToken");
+      const token = getAccessToken();
 
       if (!token) {
-        setError("Please log in to view your profile.");
+        setError("errors.profileLogin");
         setLoading(false);
         return;
       }
@@ -42,15 +43,13 @@ function Profile() {
         });
 
         if (!response.ok) {
-          throw new Error("Unable to load your profile.");
+          throw new Error("errors.profile");
         }
 
         const data = await response.json();
         setProfile(data);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Something went wrong."
-        );
+      } catch {
+        setError("errors.profile");
       } finally {
         setLoading(false);
       }
@@ -122,12 +121,12 @@ function Profile() {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image.");
+      setError("errors.image");
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      setError("Please choose an image smaller than 2 MB.");
+      setError("errors.imageSize");
       return;
     }
 
@@ -136,12 +135,10 @@ function Profile() {
     reader.onload = async () => {
       const photo = reader.result as string;
 
-      const token =
-        localStorage.getItem("cashPilotToken") ||
-        sessionStorage.getItem("cashPilotToken");
+      const token = getAccessToken();
 
       if (!token) {
-        setError("Please log in again.");
+        setError("errors.session");
         return;
       }
 
@@ -160,7 +157,7 @@ function Profile() {
         });
 
         if (!response.ok) {
-          throw new Error("Unable to save your profile photo.");
+          throw new Error("errors.photo");
         }
 
         setProfile((current) =>
@@ -182,12 +179,13 @@ function Profile() {
 
   return (
     <DashboardPage
-      title="My Profile"
-      description="Manage your personal information and account photo."
-      error={error}
+      title={t("profile.title")}
+      description={t("profile.intro")}
+      error={error ? t(error) : ""}
     >
 
-        {loading && <p>Loading your profile...</p>}
+        {loading && <p>{t("profile.loading")}</p>}
+        {success && <div className={styles.success} role="status">{t(success)}</div>}
 
         {profile && !loading && (
           <>
@@ -196,7 +194,7 @@ function Profile() {
               {profile.profilePhoto ? (
                 <img
                   src={profile.profilePhoto}
-                  alt="Profile"
+                  alt={t("profile.photoAlt")}
                   className={styles.avatar}
                 />
               ) : (
@@ -206,7 +204,7 @@ function Profile() {
               )}
 
               <label className={styles.uploadButton}>
-                {savingPhoto ? "Saving..." : "Change Photo"}
+                {savingPhoto ? t("profile.saving") : t("profile.changePhoto")}
                 <input
                   type="file"
                   accept="image/*"
@@ -217,12 +215,12 @@ function Profile() {
               </label>
 
               <span className={styles.photoHint}>
-                JPG, PNG or other image format. Maximum 2 MB.
+                {t("profile.photoHint")}
               </span>
             </div>
 
             <div className={styles.details}>
-              <h2>Personal Information</h2>
+              <h2>{t("profile.personal")}</h2>
 
               <div className={styles.field}>
                 <label htmlFor="fullName">Full Name</label>
@@ -239,7 +237,7 @@ function Profile() {
               </div>
 
               <div className={styles.field}>
-                <label>Email Address</label>
+                <label>{t("auth.email")}</label>
                 <p>{profile.email}</p>
               </div>
 
@@ -295,8 +293,7 @@ function Profile() {
             />
           </>
         )}  
-      </main>
-    </div>
+    </DashboardPage>
   );
 }
 

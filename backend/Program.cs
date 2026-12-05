@@ -30,7 +30,7 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(origins)
             .WithMethods("POST")
-            .WithHeaders("Content-Type");
+            .WithHeaders("Content-Type", "Authorization");
     });
 });
 
@@ -376,8 +376,6 @@ app.MapProductProfitCalculator();
 app.MapProductEndpoints();
 // Dashboard API endpoints
 DashboardEndpoints.MapRoutes(app);
-
-app.MapProductProfitCalculator();
 
 // Initialize database in development
 if (app.Environment.IsDevelopment())

@@ -1,7 +1,9 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import styles from "./Home.module.scss";
 
 function Home() {
+  const { t } = useTranslation();
   return (
     <main className={styles.home}>
 
@@ -10,23 +12,20 @@ function Home() {
         <div className="content">
 
           <h1>
-            Take Control of Your Business Finances.
+            {t("home.title")}
           </h1>
 
           <p>
-            Understand your money. Track your growth.
-            Make smarter business decisions.
-            CashPilot makes managing your business finances
-            simple and straightforward.
+            {t("home.intro")}
           </p>
 
           <div className="buttons">
             <Link to="/register" className={styles.primary}>
-              Create Free Account
+              {t("home.create")}
             </Link>
 
             <a href="#features" className={styles.secondary}>
-              Explore Features
+              {t("home.explore")}
             </a>
           </div>
 
@@ -37,44 +36,40 @@ function Home() {
       <section className={styles.features} id="features">
 
         <h2 className={styles.heading}>
-          Everything You Need to Manage Your Finances
+          {t("home.features")}
         </h2>
 
         <p className={styles.description}>
-          Simple tools to help you understand and grow your business.
+          {t("home.featuresIntro")}
         </p>
 
         <div className={styles.grid}>
 
           <div className={styles.card}>
-            <h3>Income Tracking</h3>
+            <h3>{t("home.income")}</h3>
             <p>
-              Record and monitor your business income
-              with ease.
+              {t("home.incomeIntro")}
             </p>
           </div>
 
           <div className={styles.card}>
-            <h3>Expense Tracking</h3>
+            <h3>{t("home.expenses")}</h3>
             <p>
-              Keep track of business expenses and
-              understand where your money goes.
+              {t("home.expensesIntro")}
             </p>
           </div>
 
           <div className={styles.card}>
-            <h3>Profit Analysis</h3>
+            <h3>{t("home.profit")}</h3>
             <p>
-              Understand your revenue, expenses
-              and net profit.
+              {t("home.profitIntro")}
             </p>
           </div>
 
           <div className={styles.card}>
-            <h3>Business Calculators</h3>
+            <h3>{t("home.calculators")}</h3>
             <p>
-              Calculate product costs, profit margins
-              and return on investment.
+              {t("home.calculatorsIntro")}
             </p>
           </div>
 
@@ -87,15 +82,11 @@ function Home() {
         <div className="content">
 
           <h2 className={styles.heading}>
-            About CashPilot
+            {t("home.about")}
           </h2>
 
           <p>
-            CashPilot is designed to help small business
-            owners understand their finances without
-            needing advanced accounting knowledge.
-            Our goal is to make financial management
-            easier, clearer and more accessible.
+            {t("home.aboutIntro")}
           </p>
 
         </div>
@@ -104,15 +95,14 @@ function Home() {
       {/* Call To Action */}
       <section className={styles.cta}>
 
-        <h2>Ready to Take Control?</h2>
+        <h2>{t("home.ready")}</h2>
 
         <p>
-          Start managing your business finances
-          with greater confidence.
+          {t("home.readyIntro")}
         </p>
 
         <Link to="/register" className={styles.primary}>
-          Get Started Today
+          {t("home.start")}
         </Link>
 
       </section>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import DashboardSidebar from "./DashboardSidebar";
@@ -13,6 +14,7 @@ type DashboardPageProps = {
 };
 
 export default function DashboardPage({ title, description, error, className = "", action, children }: DashboardPageProps) {
+  const { t } = useTranslation();
   return (
     <div className={styles.layout}>
       <DashboardSidebar />
@@ -23,7 +25,7 @@ export default function DashboardPage({ title, description, error, className = "
             <p>{description}</p>
           </div>
           <Link to={action?.to ?? "/dashboard"} className={styles.backLink}>
-            {action?.label ?? "Back to Dashboard"}
+            {action?.label ?? t("profile.back")}
           </Link>
         </header>
         {error && <div className={styles.error} role="alert">{error}</div>}

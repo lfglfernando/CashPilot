@@ -20,7 +20,10 @@ export function useTransaction(id: number | null = null) {
         headers: {
             Authorization: `Bearer ${token}`
         }
-    }).then((res: Response) => res.json());
+    }).then((res: Response) => {
+        if (!res.ok) throw new Error("Unable to load transactions.");
+        return res.json();
+    });
 
     const { data, error, isLoading } = id ?
         useSWR(`${API_BASE_URL}/transaction/${id}`, fetcher) :
