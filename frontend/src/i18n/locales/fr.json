@@ -83,11 +83,14 @@
     "confirmPasswordPlaceholder": "Saisissez à nouveau votre mot de passe",
     "terms": "J’accepte les conditions générales et la politique de confidentialité.",
     "creating": "Création du compte…",
-    "hasAccount": "Vous avez déjà un compte ?"
+    "hasAccount": "Vous avez déjà un compte ?",
+    "authenticatorCode": "Code d’authentification",
+    "authenticatorCodePlaceholder": "Saisissez votre code à 6 chiffres"
   },
   "notices": {
     "registered": "Votre compte a été créé ! Connectez-vous.",
-    "recovery": "La récupération du mot de passe sera bientôt disponible."
+    "recovery": "La récupération du mot de passe sera bientôt disponible.",
+    "twoFactor": "Saisissez le code de votre application d’authentification."
   },
   "errors": {
     "credentialsRequired": "Saisissez votre adresse e-mail et votre mot de passe.",

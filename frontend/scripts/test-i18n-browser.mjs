@@ -114,6 +114,10 @@ cdp.on("Fetch.requestPaused", async ({ requestId, request }) => {
       data = { fullName: "Ana García", email: "ana@example.test", phoneNumber: null, recoveryEmail: null, profilePhoto: null };
     } else if (path === "/auth/login") {
       data = { accessToken: "test-token" };
+      if (apiMode === "twoFactor" && !JSON.parse(request.postData).twoFactorCode) {
+        responseCode = 401;
+        data = { detail: "RequiresTwoFactor" };
+      }
     } else if (path === "/auth/register-custom") {
       if (apiMode === "duplicate") {
         responseCode = 400;
@@ -220,8 +224,12 @@ try {
   await language("es");
   await textVisible(dictionaries.es.errors.credentials);
   assert.equal(await cdp.evaluate(() => document.querySelector("#email").value), "ana@example.test");
-  apiMode = "success";
+  apiMode = "twoFactor";
   await submit();
+  await textVisible(dictionaries.es.notices.twoFactor);
+  await input("#twoFactorCode", "123456");
+  await submit();
+  apiMode = "success";
   await textVisible(dictionaries.es.dashboard.title);
   assert.equal(await cdp.evaluate(() => sessionStorage.getItem("cashPilotToken")), "test-token");
   console.log("PASS login, live validation translation, retained inputs and navigation");
@@ -338,7 +346,7 @@ try {
   for (const [path, group, key] of routes) {
     await navigate(path);
     await language("fr");
-    await textVisible(dictionaries.fr[group][key]);
+    await textVisible(path === "/dashboard" ? dictionaries.fr.auth.loginTitle : dictionaries.fr[group][key]);
   }
   await cdp.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
   console.log("PASS persistence, unsupported-language fallback and blocked storage");
@@ -383,6 +391,27 @@ try {
     await textVisible(dictionaries.es.calculator.profitable);
     await textVisible("20,25");
     console.log("PASS real API through Vite: registration, login, profile, dashboard and calculation");
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    await navigate("/transactions", 'form input[name="time"]');
+    await cdp.until(() => document.querySelectorAll('select[name="category"] option').length > 1, "transaction categories through proxy");
+    await input('input[name="time"]', "2026-12-05T12:00");
+    await input('input[name="description"]', "Integration transaction");
+    await input('input[name="amount"]', "42.50");
+    await cdp.evaluate(() => {
+      const select = document.querySelector('select[name="category"]');
+      select.value = select.options[1].value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await submit();
+    await cdp.until(() => [...document.querySelectorAll("tbody tr")].some(row => !row.hidden && row.textContent.includes("Integration transaction")), "created transaction");
+    await cdp.evaluate(() => [...document.querySelectorAll("tbody tr")].find(row => !row.hidden && row.textContent.includes("Integration transaction")).querySelector("button").click());
+    await input('tbody input[name="description"]', "Updated integration transaction");
+    await input('tbody input[name="amount"]', "45.25");
+    await cdp.evaluate(() => document.querySelector("tbody form").requestSubmit());
+    await cdp.until(() => [...document.querySelectorAll("tbody tr")].some(row => !row.hidden && row.textContent.includes("Updated integration transaction") && row.textContent.includes("45.25")), "updated transaction");
+    await cdp.evaluate(() => [...document.querySelectorAll("tbody tr")].find(row => !row.hidden && row.textContent.includes("Updated integration transaction")).querySelectorAll("button")[1].click());
+    await cdp.until(() => !!document.querySelector("tbody") && !document.querySelector("tbody").textContent.includes("Updated integration transaction"), "deleted transaction");
+    console.log("PASS real transaction create, list, update and delete through Vite");
   }
   assert.deepEqual(exceptions, []);
   assert.deepEqual(requestFailures, []);

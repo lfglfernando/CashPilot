@@ -26,16 +26,20 @@ The existing CSV/PDF export helpers localize labels and transaction types. PDF
 amounts and dates use the selected locale; CSV dates and numeric amounts keep
 ISO dates and decimal points for machine-readable imports. CSV escaping and
 formula protection remain in place. Export helpers capture the selected language
-at the start of the export. `ExportReportButton` still uses sample transactions
-and is not mounted on the live dashboard; connecting real transaction reports is
-separate product work. Password recovery and disabled sidebar sections also
-remain unimplemented; this change does not activate them.
+at the start of the export. `ExportReportButton` currently uses sample transactions even though it is now
+mounted on the dashboard; connecting it to real transaction reports is separate
+product work. Main also adds password recovery, authenticator setup, editable
+profiles, and protected transaction CRUD. Those newer screens still contain some
+English text; the existing six-screen translations are preserved. Login keeps
+the two-factor challenge and the functional password recovery link. Transaction
+requests wait for the server before reloading and show failures without discarding
+the form.
 
 ## API configuration
 
 All frontend requests share `VITE_API_BASE_URL` from `src/services/api.ts`. Leave
 it empty for local development: Vite proxies `/api`, `/auth`, and `/profile/me`
-(including photo updates) to `http://localhost:5241`. Set it to the API origin
+(including photo updates) and `/transaction/` and `/transcat/` to `http://localhost:5241`. Set it to the API origin
 before building for separate hosting, and configure the backend's CORS policies
 for the corresponding frontend origin.
 
@@ -84,7 +88,8 @@ npm run test:i18n:browser -- http://127.0.0.1:9223 http://127.0.0.1:5174 --real-
 
 The opt-in `--real-api` check creates a test account in that local database and
 checks registration, login, profile, the seeded November 2026 dashboard, and
-product-profit calculation through Vite. Use a disposable backend for this mode.
+product-profit calculation and transaction creation, editing, and deletion through
+Vite. Use a disposable backend for this mode.
 
 ## Vite template reference
 

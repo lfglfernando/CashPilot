@@ -82,9 +82,15 @@ function DashboardSidebar() {
           <span>↙</span> {t("navigation.expenses")}
         </div>
 
-        <div className="sidebar-link disabled">
+        <NavLink
+          to="/transactions"
+          title={t("navigation.transactions")}
+          end
+          className={({ isActive }) =>
+            isActive ? "sidebar-link active" : "sidebar-link"
+          }>
           <span>⇄</span> {t("navigation.transactions")}
-        </div>
+        </NavLink>
 
         <div className="sidebar-link disabled">
           <span>▤</span> {t("navigation.reports")}

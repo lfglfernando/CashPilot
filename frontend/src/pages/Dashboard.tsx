@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import DashboardSidebar from "../components/dashboard/DashboardSidebar";
 import styles from "./Dashboard.module.scss";
 import FinancialCharts from "../components/dashboard/FinancialCharts";
+import ExportReportButton from "../components/dashboard/ExportReportButton";
 import { currentLocale, formatPercent } from "../i18n/format";
 import { formatMoney } from "../utils/currency";
 

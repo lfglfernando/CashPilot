@@ -196,8 +196,8 @@ function Profile() {
 
         {loading && <p>{t("profile.loading")}</p>}
 
-        {error && <div className={styles.error}>{error}</div>}
-        {success && <div className={styles.success}>{success}</div>}
+        {error && <div className={styles.error} role="alert">{t(error)}</div>}
+        {success && <div className={styles.success} role="status">{t(success)}</div>}
 
         {profile && !loading && (
           <>

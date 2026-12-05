@@ -83,11 +83,14 @@
     "confirmPasswordPlaceholder": "Digite sua senha novamente",
     "terms": "Concordo com os termos e condições e a política de privacidade.",
     "creating": "Criando conta…",
-    "hasAccount": "Já tem uma conta?"
+    "hasAccount": "Já tem uma conta?",
+    "authenticatorCode": "Código de autenticação",
+    "authenticatorCodePlaceholder": "Digite seu código de 6 dígitos"
   },
   "notices": {
     "registered": "Sua conta foi criada! Entre para continuar.",
-    "recovery": "A recuperação de senha estará disponível em breve."
+    "recovery": "A recuperação de senha estará disponível em breve.",
+    "twoFactor": "Digite o código do seu aplicativo de autenticação."
   },
   "errors": {
     "credentialsRequired": "Digite seu e-mail e sua senha.",

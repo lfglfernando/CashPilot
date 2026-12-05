@@ -83,11 +83,14 @@
     "confirmPasswordPlaceholder": "Enter your password again",
     "terms": "I agree to the Terms and Conditions and Privacy Policy.",
     "creating": "Creating Account...",
-    "hasAccount": "Already have an account?"
+    "hasAccount": "Already have an account?",
+    "authenticatorCode": "Authenticator Code",
+    "authenticatorCodePlaceholder": "Enter your 6-digit code"
   },
   "notices": {
     "registered": "Your account was created successfully! Please log in.",
-    "recovery": "Password recovery will be available soon."
+    "recovery": "Password recovery will be available soon.",
+    "twoFactor": "Enter the code from your authenticator app."
   },
   "errors": {
     "credentialsRequired": "Please enter your email address and password.",

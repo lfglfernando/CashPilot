@@ -1,0 +1,13 @@
+.layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f8fafc;
+}
+
+.transactions {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1;
+    row-gap: 32px;
+    padding: 32px;
+}

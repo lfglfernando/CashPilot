@@ -17,7 +17,7 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [twoFactorCode, setTwoFactorCode] = useState("");
-const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
+  const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
@@ -27,6 +27,7 @@ const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
 
     setError("");
     setMessage("");
@@ -52,16 +53,22 @@ const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
         body: JSON.stringify({
           email: email.trim(),
           password: password,
+          twoFactorCode: requiresTwoFactor ? twoFactorCode : undefined,
         }),
       });
 
+      const data = await response.json().catch(() => null);
       if (!response.ok) {
+        if (response.status === 401 && JSON.stringify(data ?? {}).toLowerCase().includes("requirestwofactor")) {
+          setRequiresTwoFactor(true);
+          setMessage("notices.twoFactor");
+          return;
+        }
         setError(response.status === 401 ? "errors.credentials" : "errors.login");
         return;
       }
 
-      const data = await response.json();
-      if (!data.accessToken) {
+      if (!data?.accessToken) {
         setError("errors.login");
         return;
       }
@@ -134,21 +141,11 @@ const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
             <div className={styles.formGroup}>
               <div className={styles.passwordLabel}>
                 <label htmlFor="password">{t("auth.password")}</label>
-                <button
-                  type="button"
-                  className={styles.forgotPassword}
-                  onClick={() =>
-                    setMessage("notices.recovery")
-                  }
-                >
-                  {t("auth.forgot")}
-                </button>
-                <label htmlFor="password">Password</label>
                 <Link
                     to="/forgot-password"
                     className={styles.forgotPassword}
                   >
-                    Forgot Password?
+                    {t("auth.forgot")}
                   </Link>
               </div>
 
@@ -175,13 +172,13 @@ const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
                         {requiresTwoFactor && (
               <div className={styles.formGroup}>
                 <label htmlFor="twoFactorCode">
-                  Authenticator Code
+                  {t("auth.authenticatorCode")}
                 </label>
 
                 <input
                   id="twoFactorCode"
                   type="text"
-                  placeholder="Enter your 6-digit code"
+                  placeholder={t("auth.authenticatorCodePlaceholder")}
                   value={twoFactorCode}
                   onChange={(event) =>
                     setTwoFactorCode(event.target.value.replace(/\D/g, "").slice(0, 6))

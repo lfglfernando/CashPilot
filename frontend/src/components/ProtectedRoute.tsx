@@ -1,6 +1,7 @@
 
 import { Navigate, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
+import { getAccessToken } from "../services/authStorage";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -9,9 +10,7 @@ interface ProtectedRouteProps {
 function ProtectedRoute({ children }: ProtectedRouteProps) {
   const location = useLocation();
 
-  const token =
-    localStorage.getItem("cashPilotToken") ||
-    sessionStorage.getItem("cashPilotToken");
+  const token = getAccessToken();
 
   if (!token) {
     return (

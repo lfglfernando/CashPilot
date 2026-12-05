@@ -83,11 +83,14 @@
     "confirmPasswordPlaceholder": "Vuelve a introducir tu contraseña",
     "terms": "Acepto los términos y condiciones y la política de privacidad.",
     "creating": "Creando cuenta…",
-    "hasAccount": "¿Ya tienes una cuenta?"
+    "hasAccount": "¿Ya tienes una cuenta?",
+    "authenticatorCode": "Código de autenticación",
+    "authenticatorCodePlaceholder": "Introduce tu código de 6 dígitos"
   },
   "notices": {
     "registered": "¡Tu cuenta se creó correctamente! Inicia sesión.",
-    "recovery": "La recuperación de contraseña estará disponible próximamente."
+    "recovery": "La recuperación de contraseña estará disponible próximamente.",
+    "twoFactor": "Introduce el código de tu aplicación de autenticación."
   },
   "errors": {
     "credentialsRequired": "Introduce tu correo electrónico y contraseña.",
