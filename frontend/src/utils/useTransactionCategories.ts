@@ -1,9 +1,14 @@
 import useSWR from "swr";
 import API_BASE_URL from "../services/api";
 
+export interface TransactionCategory {
+    id: number;
+    category: string;
+}
+
 const fetcher = (url: string) => fetch(url).then((res: Response) => res.json());
 
-function useTransactionCategories() {
+export function useTransactionCategories() {
     const { data, error, isLoading } = useSWR(`${API_BASE_URL}/transcat/all`, fetcher);
 
     return {
@@ -12,5 +17,3 @@ function useTransactionCategories() {
         isError: error
     }
 }
-
-export default useTransactionCategories;
