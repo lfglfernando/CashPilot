@@ -2,7 +2,7 @@ import useSWR from "swr";
 import API_BASE_URL from "../services/api";
 
 export interface TransactionCategory {
-    id: number;
+    id: number | null;
     category: string;
 }
 

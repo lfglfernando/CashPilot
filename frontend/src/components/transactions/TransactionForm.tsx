@@ -73,7 +73,7 @@ function TransactionForm({
             </label>
             <label>Category
                 <select name="category" defaultValue={defTransCat} onChange={(e) => setTransCat(Number(e.target.value))}>
-                    {categories?.map((category: TransactionCategory) => <option key={category.id} value={category.id}>{category.category}</option>)}
+                    {categories?.map((category: TransactionCategory) => <option key={category.id} value={Number(category.id)}>{category.category}</option>)}
                 </select>
             </label>
             <label>Description
