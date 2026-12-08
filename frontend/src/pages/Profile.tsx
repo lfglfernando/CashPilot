@@ -187,10 +187,10 @@ function Profile() {
       error={error}
     >
 
-        {loading && <p>Loading your profile...</p>}
+      {loading && <p>Loading your profile...</p>}
 
-        {profile && !loading && (
-          <>
+      {profile && !loading && (
+        <>
           <section className={styles.profileCard}>
             <div className={styles.photoSection}>
               {profile.profilePhoto ? (
@@ -292,11 +292,10 @@ function Profile() {
                   : current
               )
             }
-            />
-          </>
-        )}  
-      </main>
-    </div>
+          />
+        </>)
+      }
+    </DashboardPage>
   );
 }
 
