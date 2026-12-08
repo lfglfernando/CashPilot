@@ -36,8 +36,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-// var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-var connectionString = "Data Source=./Data/Data.db";
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
 builder.Services.AddEndpointsApiExplorer();
 
