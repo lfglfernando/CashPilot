@@ -37,7 +37,7 @@ builder.Services.AddCors(options =>
 });
 
 // var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-var connectionString = "Data Source=./Data/TestData.db";
+var connectionString = "Data Source=./Data/Data.db";
 
 builder.Services.AddEndpointsApiExplorer();
 
@@ -53,7 +53,6 @@ builder.Services.AddEndpointsApiExplorer();
 //         options.UseNpgsql(connectionString)
 //     );
 // }
-
 builder.Services.AddDbContext<CashPilotContext>(options =>
     options.UseSqlite(connectionString)
 );
