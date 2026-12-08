@@ -18,7 +18,7 @@ function Profile() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  // const [success, setSuccess] = useState("");
   const [savingPhoto, setSavingPhoto] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
 
@@ -66,7 +66,7 @@ function Profile() {
     setProfile((current) =>
       current ? { ...current, [field]: value } : current
     );
-    setSuccess("");
+    // setSuccess("");
     setError("");
   }
 
@@ -84,7 +84,7 @@ function Profile() {
 
     setSavingProfile(true);
     setError("");
-    setSuccess("");
+    // setSuccess("");
 
     try {
       const response = await fetch(`${API_BASE_URL}/profile/me`, {
@@ -106,7 +106,7 @@ function Profile() {
         throw new Error(data.message || "Unable to update your profile.");
       }
 
-      setSuccess("Profile updated successfully!");
+      // setSuccess("Profile updated successfully!");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to update your profile."
@@ -147,7 +147,7 @@ function Profile() {
 
       setSavingPhoto(true);
       setError("");
-      setSuccess("");
+      // setSuccess("");
 
       try {
         const response = await fetch(`${API_BASE_URL}/profile/me/photo`, {
@@ -167,7 +167,7 @@ function Profile() {
           current ? { ...current, profilePhoto: photo } : current
         );
 
-        setSuccess("Profile photo updated successfully!");
+        // setSuccess("Profile photo updated successfully!");
       } catch (err) {
         setError(
           err instanceof Error ? err.message : "Unable to save your photo."
