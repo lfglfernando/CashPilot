@@ -1,3 +1,4 @@
+import { getAccessToken } from "../services/authStorage";
 import API_BASE_URL from "../services/api";
 
 export type ProfitInputs = {
@@ -23,31 +24,29 @@ export class ProfitCalculationError extends Error {
   }
 }
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
-const sessionApiBaseUrl = (import.meta.env.VITE_API_BASE_URL || API_BASE_URL).replace(/\/+$/, "");
 
 function getToken(): string {
-  const token = localStorage.getItem("cashPilotToken") || sessionStorage.getItem("cashPilotToken");
-  if (!token) throw new ProfitCalculationError("Please log in to use the calculator.", {}, 401);
+  const token = getAccessToken();
+  if (!token) throw new ProfitCalculationError("errors.calculatorLogin", {}, 401);
   return token;
 }
 
 export async function checkCalculatorSession(signal: AbortSignal): Promise<void> {
-  const response = await fetch(`${sessionApiBaseUrl}/profile/me`, {
+  const response = await fetch(`${API_BASE_URL}/profile/me`, {
     headers: { Authorization: `Bearer ${getToken()}` },
     signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
   });
   if (response.status === 401) {
-    throw new ProfitCalculationError("Your session has expired. Please log in again.", {}, 401);
+    throw new ProfitCalculationError("errors.sessionExpired", {}, 401);
   }
-  if (!response.ok) throw new ProfitCalculationError("Unable to verify your session. Please reload the page.");
+  if (!response.ok) throw new ProfitCalculationError("errors.sessionCheck");
 }
 
 export async function calculateProductProfit(
   inputs: ProfitInputs,
   signal: AbortSignal,
 ): Promise<ProfitResult> {
-  const response = await fetch(`${apiBaseUrl}/api/calculators/product-profit`, {
+  const response = await fetch(`${API_BASE_URL}/api/calculators/product-profit`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
     body: JSON.stringify(inputs),
@@ -58,7 +57,7 @@ export async function calculateProductProfit(
 
   if (!response.ok) {
     if (response.status === 401) {
-      throw new ProfitCalculationError("Your session has expired. Please log in again.", {}, 401);
+      throw new ProfitCalculationError("errors.sessionExpired", {}, 401);
     }
     const fieldErrors: ProfitErrors = {};
     if (response.status === 400 && data && typeof data === "object" && "errors" in data) {
@@ -67,15 +66,15 @@ export async function calculateProductProfit(
         for (const field of ["sellingPrice", "costPrice"] as const) {
           const messages = (errors as Record<string, unknown>)[field];
           if (Array.isArray(messages) && typeof messages[0] === "string") {
-            fieldErrors[field] = messages[0];
+            fieldErrors[field] = "errors.amount";
           }
         }
       }
     }
     throw new ProfitCalculationError(
       Object.keys(fieldErrors).length
-        ? "Please check the amounts below."
-        : "The calculation could not be completed. Please try again.",
+        ? "errors.checkAmounts"
+        : "errors.calculator",
       fieldErrors,
     );
   }
@@ -85,7 +84,7 @@ export async function calculateProductProfit(
     const value = (data as Record<string, unknown>)[field];
     return typeof value === "number" && Number.isFinite(value);
   })) {
-    throw new ProfitCalculationError("The calculator returned an unexpected response. Please try again.");
+    throw new ProfitCalculationError("errors.calculatorResponse");
   }
 
   return data as ProfitResult;

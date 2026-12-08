@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import DashboardPage from "../components/dashboard/DashboardPage";
 import {
@@ -7,31 +8,15 @@ import {
   type ProfitErrors,
   type ProfitResult,
 } from "../api/productProfit";
+import { validateAmount } from "../utils/validateAmount";
 import styles from "./ProductProfit.module.scss";
-
-const numberFormat = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-const currencyFormat = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
-const money = (value: number) => currencyFormat.format(value);
-
-function validateAmount(value: string, isSellingPrice: boolean): string | undefined {
-  if (!value.trim()) return "Enter an amount.";
-  const amount = Number(value);
-  if (!Number.isFinite(amount)) return "Enter a valid amount.";
-  if (isSellingPrice && amount <= 0) return "Selling price must be greater than zero.";
-  if (!isSellingPrice && amount < 0) return "Cost cannot be negative.";
-  if (amount > 1_000_000_000) return "Enter an amount no greater than 1,000,000,000.";
-  if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(value)) {
-    return "Use up to two decimal places, for example 19.99.";
-  }
-}
+import { currentLocale, formatPercent, normalizeAmount } from "../i18n/format";
+import { formatMoney } from "../utils/currency";
 
 function ProductProfit() {
+  const { t, i18n } = useTranslation();
+  const locale = currentLocale(i18n.resolvedLanguage);
+  const money = (value: number) => formatMoney(value, "USD", locale);
   const [sellingPrice, setSellingPrice] = useState("");
   const [costPrice, setCostPrice] = useState("");
   const [errors, setErrors] = useState<ProfitErrors>({});
@@ -54,7 +39,7 @@ function ProductProfit() {
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
           setSessionError(error instanceof ProfitCalculationError
-            ? error.message : "Unable to verify your session. Please reload the page.");
+            ? error.message : "errors.sessionCheck");
         }
       })
       .finally(() => { if (!controller.signal.aborted) setCheckingSession(false); });
@@ -90,7 +75,7 @@ function ProductProfit() {
     setIsCalculating(true);
     try {
       const calculation = await calculateProductProfit(
-        { sellingPrice: Number(sellingPrice), costPrice: Number(costPrice) },
+        { sellingPrice: Number(normalizeAmount(sellingPrice)), costPrice: Number(normalizeAmount(costPrice)) },
         controller.signal,
       );
       if (!controller.signal.aborted) setResult(calculation);
@@ -105,7 +90,7 @@ function ProductProfit() {
         setErrors(error.fieldErrors);
         setErrorMessage(error.message);
       } else {
-        setErrorMessage("Unable to reach the calculator. Please try again.");
+        setErrorMessage("errors.calculatorNetwork");
       }
     } finally {
       if (!controller.signal.aborted) setIsCalculating(false);
@@ -127,32 +112,29 @@ function ProductProfit() {
 
   return (
     <DashboardPage
-      title="Product Profit Calculator"
-      description="See what you earn on every product you sell."
+      title={t("calculator.title")}
+      description={t("calculator.intro")}
       className={styles.page}
-      error={sessionError}
-      action={!sessionReady ? { label: "Log in", to: "/login" } : undefined}
+      error={sessionError ? t(sessionError) : ""}
+      action={!sessionReady ? { label: t("navigation.login"), to: "/login" } : undefined}
     >
-      {checkingSession && <p role="status">Loading your calculator...</p>}
+      {checkingSession && <p role="status">{t("calculator.loading")}</p>}
       {sessionReady && (
         <>
         <div className={styles.columns}>
           <section className={styles.panel} aria-labelledby="product-details-title">
-            <h2 id="product-details-title">Product details</h2>
-            <p className={styles.description}>Enter the selling price and total cost for one unit.</p>
+            <h2 id="product-details-title">{t("calculator.details")}</h2>
+            <p className={styles.description}>{t("calculator.detailsIntro")}</p>
             <form onSubmit={handleSubmit} noValidate aria-busy={isCalculating}>
               <div className={styles.field}>
-                <label htmlFor="selling-price">Selling price (USD)</label>
+                <label htmlFor="selling-price">{t("calculator.selling")}</label>
                 <input
                   ref={sellingPriceInput}
                   id="selling-price"
                   name="sellingPrice"
-                  type="number"
+                  type="text"
                   inputMode="decimal"
-                  min="0.01"
-                  max="1000000000"
-                  step="0.01"
-                  placeholder="e.g. 50.00"
+                  placeholder={t("calculator.sellingExample")}
                   required
                   value={sellingPrice}
                   onChange={(event) => updateAmount("sellingPrice", event.target.value)}
@@ -160,20 +142,17 @@ function ProductProfit() {
                   aria-invalid={Boolean(errors.sellingPrice)}
                   aria-describedby={errors.sellingPrice ? "selling-price-error" : undefined}
                 />
-                {errors.sellingPrice && <p id="selling-price-error" className={styles.fieldError}>{errors.sellingPrice}</p>}
+                {errors.sellingPrice && <p id="selling-price-error" className={styles.fieldError}>{t(errors.sellingPrice)}</p>}
               </div>
               <div className={styles.field}>
-                <label htmlFor="cost-price">Cost per unit (USD)</label>
+                <label htmlFor="cost-price">{t("calculator.cost")}</label>
                 <input
                   ref={costPriceInput}
                   id="cost-price"
                   name="costPrice"
-                  type="number"
+                  type="text"
                   inputMode="decimal"
-                  min="0"
-                  max="1000000000"
-                  step="0.01"
-                  placeholder="e.g. 30.00"
+                  placeholder={t("calculator.costExample")}
                   required
                   value={costPrice}
                   onChange={(event) => updateAmount("costPrice", event.target.value)}
@@ -181,47 +160,47 @@ function ProductProfit() {
                   aria-invalid={Boolean(errors.costPrice)}
                   aria-describedby={errors.costPrice ? "cost-price-hint cost-price-error" : "cost-price-hint"}
                 />
-                <p id="cost-price-hint" className={styles.hint}>Include materials, labor, and other costs per unit.</p>
-                {errors.costPrice && <p id="cost-price-error" className={styles.fieldError}>{errors.costPrice}</p>}
+                <p id="cost-price-hint" className={styles.hint}>{t("calculator.costHint")}</p>
+                {errors.costPrice && <p id="cost-price-error" className={styles.fieldError}>{t(errors.costPrice)}</p>}
               </div>
-              {errorMessage && <p className={styles.requestError} role="alert">{errorMessage}</p>}
+              {errorMessage && <p className={styles.requestError} role="alert">{t(errorMessage)}</p>}
               <div className={styles.actions}>
                 <button className={styles.calculate} type="submit" disabled={isCalculating}>
-                  {isCalculating ? "Calculating…" : "Calculate profit"}
+                  {isCalculating ? t("calculator.calculating") : t("calculator.calculate")}
                 </button>
-                <button className={styles.reset} type="button" onClick={reset} disabled={isCalculating}>Reset</button>
+                <button className={styles.reset} type="button" onClick={reset} disabled={isCalculating}>{t("calculator.reset")}</button>
               </div>
             </form>
           </section>
 
           <section className={styles.panel} aria-labelledby="profit-results-title">
-            <h2 id="profit-results-title">Your results</h2>
+            <h2 id="profit-results-title">{t("calculator.results")}</h2>
             <div aria-live="polite" aria-atomic="true" aria-busy={isCalculating}>
               {result && outcome ? (
                 <div className={`${styles.results} ${styles[outcome]}`}>
                   <p className={styles.outcome}>
-                    {outcome === "profit" ? "Profitable" : outcome === "loss" ? "Selling at a loss" : "Break-even"}
+                    {outcome === "profit" ? t("calculator.profitable") : outcome === "loss" ? t("calculator.loss") : t("calculator.breakEven")}
                   </p>
                   <dl className={styles.metrics}>
-                    <div><dt>Profit per unit</dt><dd>{money(result.profitPerUnit)}</dd></div>
-                    <div><dt>Profit margin</dt><dd>{numberFormat.format(result.profitMarginPercent)}%</dd></div>
+                    <div><dt>{t("calculator.unitProfit")}</dt><dd>{money(result.profitPerUnit)}</dd></div>
+                    <div><dt>{t("calculator.margin")}</dt><dd>{formatPercent(result.profitMarginPercent, locale)}</dd></div>
                   </dl>
                   <p className={styles.explanation}>
                     {outcome === "profit"
-                      ? `You earn ${money(result.profitPerUnit)} on each unit sold.`
+                      ? t("calculator.profitExplanation", { amount: money(result.profitPerUnit) })
                       : outcome === "loss"
-                        ? `Your cost exceeds your selling price by ${money(Math.abs(result.profitPerUnit))} per unit.`
-                        : "Your selling price covers the cost. There is no profit or loss per unit."}
+                        ? t("calculator.lossExplanation", { amount: money(Math.abs(result.profitPerUnit)) })
+                        : t("calculator.breakEvenExplanation")}
                   </p>
                   <p className={styles.basedOn}>
-                    Selling price: {money(result.sellingPrice)} · Cost: {money(result.costPrice)}
+                    {t("calculator.basedOn", { price: money(result.sellingPrice), cost: money(result.costPrice) })}
                   </p>
                 </div>
               ) : (
                 <div className={styles.empty}>
                   <span aria-hidden="true">%</span>
-                  <h3>{isCalculating ? "Calculating your profit…" : "How profitable is your product?"}</h3>
-                  <p>Enter your amounts and select Calculate profit to see your profit per unit and margin.</p>
+                  <h3>{isCalculating ? t("calculator.calculatingResult") : t("calculator.empty")}</h3>
+                  <p>{t("calculator.emptyIntro")}</p>
                 </div>
               )}
             </div>
@@ -229,10 +208,10 @@ function ProductProfit() {
         </div>
 
         <section className={styles.formulas} aria-labelledby="profit-formulas-title">
-          <h2 id="profit-formulas-title">How it works</h2>
-          <p><strong>Profit per unit</strong> = selling price − cost per unit</p>
-          <p><strong>Profit margin</strong> = (profit per unit ÷ selling price) × 100</p>
-          <p className={styles.hint}>Margin is the percentage of the selling price you keep after the costs entered above.</p>
+          <h2 id="profit-formulas-title">{t("calculator.how")}</h2>
+          <p>{t("calculator.profitFormula")}</p>
+          <p>{t("calculator.marginFormula")}</p>
+          <p className={styles.hint}>{t("calculator.marginHint")}</p>
         </section>
         </>
       )}

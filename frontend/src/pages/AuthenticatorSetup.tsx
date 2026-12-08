@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { getAccessToken } from "../services/authStorage";
 
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
@@ -15,6 +17,7 @@ function AuthenticatorSetup({
   enabled,
   onStatusChange,
 }: AuthenticatorSetupProps) {
+  const { t } = useTranslation();
   const [sharedKey, setSharedKey] = useState("");
   const [verificationCode, setVerificationCode] = useState("");
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
@@ -23,18 +26,13 @@ function AuthenticatorSetup({
   const [message, setMessage] = useState("");
   const [showSetup, setShowSetup] = useState(false);
 
-  function getToken() {
-    return (
-      localStorage.getItem("cashPilotToken") ||
-      sessionStorage.getItem("cashPilotToken")
-    );
-  }
+  const getToken = getAccessToken;
 
   async function startSetup() {
     const token = getToken();
 
     if (!token) {
-      setError("Please log in again.");
+      setError("errors.session");
       return;
     }
 
@@ -55,14 +53,14 @@ function AuthenticatorSetup({
       const data = await response.json();
 
       if (!response.ok || !data.sharedKey) {
-        throw new Error(data.detail || "Unable to start authenticator setup.");
+        throw new Error("errors.authSetup");
       }
 
       setSharedKey(data.sharedKey);
       setShowSetup(true);
-    } catch (err) {
+    } catch {
       setError(
-        err instanceof Error ? err.message : "Unable to start setup."
+        "errors.authSetup"
       );
     } finally {
       setLoading(false);
@@ -73,12 +71,12 @@ function AuthenticatorSetup({
     const token = getToken();
 
     if (!token) {
-      setError("Please log in again.");
+      setError("errors.session");
       return;
     }
 
     if (!/^\d{6}$/.test(verificationCode)) {
-      setError("Enter the 6-digit code from your authenticator app.");
+      setError("errors.authCode");
       return;
     }
 
@@ -102,7 +100,7 @@ function AuthenticatorSetup({
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || "Invalid verification code.");
+        throw new Error("errors.authEnable");
       }
 
       setRecoveryCodes(data.recoveryCodes || []);
@@ -110,10 +108,10 @@ function AuthenticatorSetup({
       setSharedKey("");
       setVerificationCode("");
       onStatusChange(true);
-      setMessage("Authenticator app enabled successfully.");
-    } catch (err) {
+      setMessage("notices.authEnabled");
+    } catch {
       setError(
-        err instanceof Error ? err.message : "Unable to enable 2FA."
+        "errors.authEnable"
       );
     } finally {
       setLoading(false);
@@ -124,12 +122,12 @@ function AuthenticatorSetup({
     const token = getToken();
 
     if (!token) {
-      setError("Please log in again.");
+      setError("errors.session");
       return;
     }
 
     const confirmed = window.confirm(
-      "Are you sure you want to disable two-factor authentication?"
+      t("security.confirmDisable")
     );
 
     if (!confirmed) return;
@@ -148,18 +146,16 @@ function AuthenticatorSetup({
         body: JSON.stringify({ enable: false }),
       });
 
-      const data = await response.json();
-
       if (!response.ok) {
-        throw new Error(data.detail || "Unable to disable 2FA.");
+        throw new Error("errors.authDisable");
       }
 
       setRecoveryCodes([]);
       onStatusChange(false);
-      setMessage("Two-factor authentication has been disabled.");
-    } catch (err) {
+      setMessage("notices.authDisabled");
+    } catch {
       setError(
-        err instanceof Error ? err.message : "Unable to disable 2FA."
+        "errors.authDisable"
       );
     } finally {
       setLoading(false);
@@ -177,42 +173,40 @@ function AuthenticatorSetup({
 
   return (
    <section className={styles.authenticator}>
-      <h2>Two-Factor Authentication</h2>
+      <h2>{t("security.title")}</h2>
 
       <p>
-        Add an extra layer of security to your CashPilot account
-        using an authenticator app.
+        {t("security.intro")}
       </p>
 
       <p>
-        Status: <strong>{enabled ? "Enabled" : "Disabled"}</strong>
+        {t("security.status")}: <strong>{enabled ? t("security.enabled") : t("security.disabled")}</strong>
       </p>
 
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
+      {error && <p role="alert">{t(error)}</p>}
+      {message && <p role="status">{t(message)}</p>}
 
       {!enabled && !showSetup && (
         <button type="button" onClick={startSetup} disabled={loading}>
-          {loading ? "Preparing..." : "Enable Authenticator App"}
+          {loading ? t("security.preparing") : t("security.enable")}
         </button>
       )}
 
       {showSetup && (
         <div>
-          <h3>Set up your authenticator app</h3>
+          <h3>{t("security.setup")}</h3>
 
           <p>
-            Open Google Authenticator or Microsoft Authenticator
-            and scan this QR code.
+            {t("security.scan")}
           </p>
 
-          <QRCodeSVG value={authenticatorUri} size={200} />
+          <QRCodeSVG value={authenticatorUri} size={200} title={t("security.scan")} />
 
-          <p>If you cannot scan the QR code, enter this key manually:</p>
-          <p><strong>{sharedKey}</strong></p>
+          <p>{t("security.manual")}</p>
+          <p className={styles.secretKey}><strong>{sharedKey}</strong></p>
 
           <label htmlFor="authenticatorCode">
-            6-Digit Verification Code
+            {t("security.code")}
           </label>
 
           <input
@@ -235,7 +229,7 @@ function AuthenticatorSetup({
             onClick={enableAuthenticator}
             disabled={loading}
           >
-            {loading ? "Verifying..." : "Verify and Enable"}
+            {loading ? t("security.verifying") : t("security.verify")}
           </button>
 
           <button
@@ -247,7 +241,7 @@ function AuthenticatorSetup({
             }}
             disabled={loading}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
         </div>
       )}
@@ -258,17 +252,16 @@ function AuthenticatorSetup({
           onClick={disableAuthenticator}
           disabled={loading}
         >
-          {loading ? "Processing..." : "Disable Authenticator App"}
+          {loading ? t("security.processing") : t("security.disable")}
         </button>
       )}
 
       {recoveryCodes.length > 0 && (
         <div>
-          <h3>Save Your Recovery Codes</h3>
+          <h3>{t("security.codes")}</h3>
 
           <p>
-            Store these codes in a safe place. Each code can only
-            be used once if you cannot access your authenticator app.
+            {t("security.codesHint")}
           </p>
 
           <ul>
@@ -279,18 +272,24 @@ function AuthenticatorSetup({
 
           <button
             type="button"
-            onClick={() =>
-              navigator.clipboard.writeText(recoveryCodes.join("\n"))
-            }
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(recoveryCodes.join("\n"));
+                setError("");
+                setMessage("notices.codesCopied");
+              } catch {
+                setError("errors.copyCodes");
+              }
+            }}
           >
-            Copy Recovery Codes
+            {t("security.copy")}
           </button>
 
           <button
             type="button"
             onClick={() => setRecoveryCodes([])}
           >
-            I Have Saved My Codes
+            {t("security.saved")}
           </button>
         </div>
       )}

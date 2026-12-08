@@ -1,3 +1,4 @@
+import { getAccessToken } from "../services/authStorage";
 import API_BASE_URL from "../services/api";
 import type { ProfitInputs, ProfitResult } from "./productProfit";
 
@@ -16,17 +17,16 @@ export class ProductsApiError extends Error {
   }
 }
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? API_BASE_URL).replace(/\/+$/, "");
 
 export function getProductToken() {
-  return localStorage.getItem("cashPilotToken") || sessionStorage.getItem("cashPilotToken");
+  return getAccessToken();
 }
 
 async function request(path: string, method: string, signal: AbortSignal, input?: ProductInputs): Promise<unknown> {
   const token = getProductToken();
-  if (!token) throw new ProductsApiError("Please log in to save and compare your products.", 401);
+  if (!token) throw new ProductsApiError("errors.productsLogin", 401);
 
-  const response = await fetch(`${apiBaseUrl}/api/products${path}`, {
+  const response = await fetch(`${API_BASE_URL}/api/products${path}`, {
     method,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -39,18 +39,18 @@ async function request(path: string, method: string, signal: AbortSignal, input?
   if (response.status === 204) return null;
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    if (response.status === 401) throw new ProductsApiError("Your session has expired. Please log in again.", 401);
+    if (response.status === 401) throw new ProductsApiError("errors.sessionExpired", 401);
     const fieldErrors: ProductErrors = {};
     if (data && typeof data === "object" && "errors" in data && data.errors && typeof data.errors === "object") {
       for (const field of ["name", "sellingPrice", "costPrice"] as const) {
         const messages = (data.errors as Record<string, unknown>)[field];
-        if (Array.isArray(messages) && typeof messages[0] === "string") fieldErrors[field] = messages[0];
+        if (Array.isArray(messages) && typeof messages[0] === "string") fieldErrors[field] = field === "name" ? "errors.productName" : "errors.amount";
       }
     }
     throw new ProductsApiError(
-      Object.keys(fieldErrors).length ? "Please check the product details."
-        : response.status === 404 ? "This product no longer exists. Reload your products."
-          : "Your products could not be updated or loaded. Please try again.",
+      Object.keys(fieldErrors).length ? "errors.productDetails"
+        : response.status === 404 ? "errors.productMissing"
+          : "errors.products",
       response.status,
       fieldErrors,
     );
@@ -69,13 +69,13 @@ function isProduct(value: unknown): value is SavedProduct {
 
 export async function loadProducts(signal: AbortSignal): Promise<SavedProduct[]> {
   const data = await request("/", "GET", signal);
-  if (!Array.isArray(data) || !data.every(isProduct)) throw new Error("Unexpected product response.");
+  if (!Array.isArray(data) || !data.every(isProduct)) throw new Error("errors.productResponse");
   return data;
 }
 
 export async function saveProduct(input: ProductInputs, id: string | null, signal: AbortSignal): Promise<SavedProduct> {
   const data = await request(id ? `/${encodeURIComponent(id)}` : "/", id ? "PUT" : "POST", signal, input);
-  if (!isProduct(data)) throw new Error("Unexpected product response.");
+  if (!isProduct(data)) throw new Error("errors.productResponse");
   return data;
 }
 

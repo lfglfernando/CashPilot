@@ -1,4 +1,6 @@
-import { useState, type SubmitEvent } from "react";
+import { getAccessToken } from "../../services/authStorage";
+import { useTranslation } from "react-i18next";
+import { useState, type FormEvent } from "react";
 import API_BASE_URL from "../../services/api";
 import { type TransactionCategory } from "../../utils/useTransactionCategories";
 import styles from "./TransactionForm.module.scss";
@@ -18,40 +20,50 @@ function TransCatForm({
     headerText,
     buttonText }: TransCatFormProps
 ) {
+    const { t } = useTranslation();
     const defCategoryName = category ? category.category : "";
     const [categoryName, setCategoryName] = useState(defCategoryName);
-    const token =
-        localStorage.getItem("cashPilotToken") ||
-        sessionStorage.getItem("cashPilotToken");
-    
-    async function handleSubmit(e: SubmitEvent) {
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState("");
+    const token = getAccessToken();
+
+    async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
+        if (saving) return;
+        setError("");
+        if (!categoryName.trim()) { setError("errors.categoryName"); return; }
 
         const fullUrl = `${API_BASE_URL}${actionUrl}`;
         const data: TransactionCategory = {
             id: category ? category.id : null,
-            category: categoryName
+            category: categoryName.trim()
         };
 
-        fetch(fullUrl, {
-            method: action,
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify(data)
-        });
+        setSaving(true);
+        try {
+            const response = await fetch(fullUrl, {
+                method: action,
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(data)
+            });
 
-        window.location.reload();
+            if (!response.ok) throw new Error("errors.categorySave");
+            window.location.reload();
+        } catch { setError("errors.categorySave"); }
+        finally { setSaving(false); }
     }
 
     return (
-        <form onSubmit={handleSubmit} className={styles.form}>
+        <form noValidate onSubmit={handleSubmit} className={styles.form}>
             <h2>{headerText}</h2>
-            <label>Category Name
-                <input name="category" type="text" defaultValue={defCategoryName} onChange={(e) => setCategoryName(e.target.value)}></input>
+            <label>{t("categories.name")}
+                <input name="category" type="text" value={categoryName} onChange={(e) => setCategoryName(e.target.value)}></input>
             </label>
-            <button>{buttonText}</button>
+            {error && <p role="alert">{t(error)}</p>}
+            <button disabled={saving}>{saving ? t("profile.saving") : buttonText}</button>
         </form>
     );
 }

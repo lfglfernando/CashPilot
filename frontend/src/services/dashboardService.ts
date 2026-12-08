@@ -30,7 +30,7 @@ export async function getDashboardSummary(
   );
 
   if (!response.ok) {
-    throw new Error("Failed to fetch dashboard summary");
+    throw new Error("errors.dashboard");
   }
 
   return response.json() as Promise<DashboardSummary>;
@@ -48,7 +48,7 @@ export async function getMonthlyProfitLoss(
   );
 
   if (!response.ok) {
-    throw new Error("Failed to fetch monthly profit and loss");
+    throw new Error("errors.dashboard");
   }
 
   const data = await response.json();

@@ -2,10 +2,11 @@
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 24px 20%;
+    padding: 24px;
+    min-width: 0;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
     display: grid;
-    grid-template-columns: 1;
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 24px;
 }
 
@@ -50,3 +51,6 @@
         background: #b91c1c;
     }
 }
+.tableScroll { min-width: 0; overflow-x: auto; }
+.list { width: 100%; border-collapse: collapse; }
+.list th, .list td { padding: 8px; }

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { exportReportCsv } from "../../utils/exportCsv";
 import { exportReportPdf } from "../../utils/exportPdf";
@@ -12,6 +13,7 @@ import styles from "./ExportReportButton.module.scss";
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 function ExportReportButton() {
+  const { t } = useTranslation();
   // the user's real transactions from GET /transaction/all
   const { transactions: data, isError, isLoading } = useTransaction();
 
@@ -40,7 +42,7 @@ function ExportReportButton() {
   const hasData = report !== null && report.transactions.length > 0;
 
   async function handleExport(format: "csv" | "pdf") {
-    if (!report || !hasData || exporting) return;
+    if (!report || !hasData || exporting || isLoading || isError) return;
 
     setError("");
     setExporting(format);
@@ -51,7 +53,7 @@ function ExportReportButton() {
         await exportReportPdf(report);
       }
     } catch {
-      setError("The report could not be exported. Please try again.");
+      setError("errors.export");
     } finally {
       setExporting(null);
     }
@@ -61,7 +63,7 @@ function ExportReportButton() {
     <div className={styles.exporter}>
       <div className={styles.controls}>
         <label className={styles.monthField} htmlFor="report-month">
-          <span>Report month</span>
+          <span>{t("reports.month")}</span>
           <input
             id="report-month"
             type="month"
@@ -78,32 +80,32 @@ function ExportReportButton() {
             type="button"
             className={styles.primary}
             onClick={() => handleExport("csv")}
-            disabled={!hasData || exporting !== null}
+            disabled={isLoading || Boolean(isError) || !hasData || exporting !== null}
           >
-            {exporting === "csv" ? "Exporting…" : "Export CSV"}
+            {exporting === "csv" ? t("reports.exporting") : t("reports.csv")}
           </button>
           <button
             type="button"
             className={styles.secondary}
             onClick={() => handleExport("pdf")}
-            disabled={!hasData || exporting !== null}
+            disabled={isLoading || Boolean(isError) || !hasData || exporting !== null}
           >
-            {exporting === "pdf" ? "Exporting…" : "Export PDF"}
+            {exporting === "pdf" ? t("reports.exporting") : t("reports.pdf")}
           </button>
         </div>
       </div>
 
       <p className={styles.status} role="status" aria-live="polite">
-        {isLoading && "Loading transactions…"}
-        {isError && "Couldn't load your transactions. Try refreshing the page."}
-        {!isLoading && !isError && !validMonth && "Choose a month to export."}
+        {isLoading && t("transactions.loading")}
+        {isError && t("errors.transactionsLoad")}
+        {!isLoading && !isError && !validMonth && t("reports.chooseMonth")}
         {!isLoading && !isError && validMonth && !hasData &&
-          "No transactions for this month."}
+          t("reports.empty")}
       </p>
 
       {error && (
         <p className={styles.error} role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

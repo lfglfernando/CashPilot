@@ -6,7 +6,10 @@ export interface TransactionCategory {
     category: string;
 }
 
-const fetcher = (url: string) => fetch(url).then((res: Response) => res.json());
+const fetcher = (url: string) => fetch(url).then((res: Response) => {
+    if (!res.ok) throw new Error("Unable to load categories.");
+    return res.json();
+});
 
 export function useTransactionCategories() {
     const { data, error, isLoading } = useSWR(`${API_BASE_URL}/transcat/all`, fetcher);

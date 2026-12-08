@@ -30,7 +30,7 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(origins)
             .WithMethods("POST")
-            .WithHeaders("Content-Type");
+            .WithHeaders("Content-Type", "Authorization");
     });
 });
 
