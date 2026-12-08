@@ -16,9 +16,10 @@ builder.Services.AddCors(options =>
     options.AddPolicy("FrontendPolicy", policy =>
     {
         policy
-            .WithOrigins("https://cashpilot-ua1w.onrender.com", "http://localhost:5173")
+            .WithOrigins(builder.Environment.IsProduction() ? "https://cashpilot-ua1w.onrender.com" : "http://localhost:5173")
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 
     options.AddPolicy("ProductProfit", policy =>
@@ -30,12 +31,13 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(origins)
             .WithMethods("POST")
-            .WithHeaders("Content-Type", "Authorization");
+            .WithHeaders("Content-Type", "Authorization")
+            .AllowCredentials();
     });
 });
 
 // var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-var connectionString = "Data Source=./Data/TestData.db";
+var connectionString = "Data Source=./Data/Data.db";
 
 builder.Services.AddEndpointsApiExplorer();
 
@@ -51,7 +53,6 @@ builder.Services.AddEndpointsApiExplorer();
 //         options.UseNpgsql(connectionString)
 //     );
 // }
-
 builder.Services.AddDbContext<CashPilotContext>(options =>
     options.UseSqlite(connectionString)
 );
