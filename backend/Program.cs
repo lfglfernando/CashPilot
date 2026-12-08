@@ -10,42 +10,64 @@ using CashPilot.Products;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// CORS policy registration
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("FrontendPolicy", policy =>
-    {
-        policy
-            .WithOrigins(builder.Environment.IsProduction() ? "https://cashpilot-ua1w.onrender.com" : "http://localhost:5173")
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
-
-    options.AddPolicy("ProductProfit", policy =>
-    {
-        var origins = builder.Configuration
-            .GetSection("Cors:AllowedOrigins")
-            .Get<string[]>() ?? [];
-
-        policy
-            .WithOrigins(origins)
-            .WithMethods("POST")
-            .WithHeaders("Content-Type", "Authorization");
-    });
-});
-
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
 builder.Services.AddEndpointsApiExplorer();
 
 if (builder.Environment.IsDevelopment())
 {
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("FrontendPolicy", policy =>
+        {
+            policy
+                .WithOrigins("http://localhost:5173")
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        });
+
+        options.AddPolicy("ProductProfit", policy =>
+        {
+            var origins = builder.Configuration
+                .GetSection("Cors:AllowedOrigins")
+                .Get<string[]>() ?? [];
+
+            policy
+                .WithOrigins(origins)
+                .WithMethods("POST")
+                .WithHeaders("Content-Type", "Authorization");
+        });
+    });
+
     builder.Services.AddDbContext<CashPilotContext>(options =>
         options.UseSqlite(connectionString)
     );
 }
 else if (builder.Environment.IsProduction())
 {
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("FrontendPolicy", policy =>
+        {
+            policy
+                .WithOrigins("https://cashpilot-ua1w.onrender.com")
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        });
+
+        options.AddPolicy("ProductProfit", policy =>
+        {
+            var origins = builder.Configuration
+                .GetSection("Cors:AllowedOrigins")
+                .Get<string[]>() ?? [];
+
+            policy
+                .WithOrigins(origins)
+                .WithMethods("POST")
+                .WithHeaders("Content-Type", "Authorization");
+        });
+    });
+
     builder.Services.AddDbContext<CashPilotContext>(options =>
         options.UseNpgsql(connectionString)
     );
@@ -253,7 +275,7 @@ app.MapGet("/profile/me", async (
         return Results.Unauthorized();
     }
 
-       return Results.Ok(new
+    return Results.Ok(new
     {
         fullName = user.FullName,
         email = user.Email,
