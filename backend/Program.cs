@@ -10,68 +10,51 @@ using CashPilot.Products;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+// CORS policy registration
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("FrontendPolicy", policy =>
+    {
+        policy
+            .WithOrigins("https://cashpilot-ua1w.onrender.com", "http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+
+    options.AddPolicy("ProductProfit", policy =>
+    {
+        var origins = builder.Configuration
+            .GetSection("Cors:AllowedOrigins")
+            .Get<string[]>() ?? [];
+
+        policy
+            .WithOrigins(origins)
+            .WithMethods("POST")
+            .WithHeaders("Content-Type", "Authorization");
+    });
+});
+
+// var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+var connectionString = "Data Source=./Data/TestData.db";
 
 builder.Services.AddEndpointsApiExplorer();
 
-if (builder.Environment.IsDevelopment())
-{
-    builder.Services.AddCors(options =>
-    {
-        options.AddPolicy("FrontendPolicy", policy =>
-        {
-            policy
-                .WithOrigins("http://localhost:5173")
-                .AllowAnyHeader()
-                .AllowAnyMethod();
-        });
+// if (builder.Environment.IsDevelopment())
+// {
+//     builder.Services.AddDbContext<CashPilotContext>(options =>
+//         options.UseSqlite(connectionString)
+//     );
+// }
+// else if (builder.Environment.IsProduction())
+// {
+//     builder.Services.AddDbContext<CashPilotContext>(options =>
+//         options.UseNpgsql(connectionString)
+//     );
+// }
 
-        options.AddPolicy("ProductProfit", policy =>
-        {
-            var origins = builder.Configuration
-                .GetSection("Cors:AllowedOrigins")
-                .Get<string[]>() ?? [];
-
-            policy
-                .WithOrigins(origins)
-                .WithMethods("POST")
-                .WithHeaders("Content-Type", "Authorization");
-        });
-    });
-
-    builder.Services.AddDbContext<CashPilotContext>(options =>
-        options.UseSqlite(connectionString)
-    );
-}
-else if (builder.Environment.IsProduction())
-{
-    builder.Services.AddCors(options =>
-    {
-        options.AddPolicy("FrontendPolicy", policy =>
-        {
-            policy
-                .WithOrigins("https://cashpilot-ua1w.onrender.com")
-                .AllowAnyHeader()
-                .AllowAnyMethod();
-        });
-
-        options.AddPolicy("ProductProfit", policy =>
-        {
-            var origins = builder.Configuration
-                .GetSection("Cors:AllowedOrigins")
-                .Get<string[]>() ?? [];
-
-            policy
-                .WithOrigins(origins)
-                .WithMethods("POST")
-                .WithHeaders("Content-Type", "Authorization");
-        });
-    });
-
-    builder.Services.AddDbContext<CashPilotContext>(options =>
-        options.UseNpgsql(connectionString)
-    );
-}
+builder.Services.AddDbContext<CashPilotContext>(options =>
+    options.UseSqlite(connectionString)
+);
 
 // ASP.NET Core Identity
 builder.Services
