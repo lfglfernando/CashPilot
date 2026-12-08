@@ -21,7 +21,7 @@ function Profile() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  // const [success, setSuccess] = useState("");
+  const [success, setSuccess] = useState("");
   const [savingPhoto, setSavingPhoto] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
 
@@ -65,7 +65,7 @@ function Profile() {
     setProfile((current) =>
       current ? { ...current, [field]: value } : current
     );
-    // setSuccess("");
+    setSuccess("");
     setError("");
   }
 
@@ -83,7 +83,7 @@ function Profile() {
 
     setSavingProfile(true);
     setError("");
-    // setSuccess("");
+    setSuccess("");
 
     try {
       const response = await fetch(`${API_BASE_URL}/profile/me`, {
@@ -142,7 +142,7 @@ function Profile() {
 
       setSavingPhoto(true);
       setError("");
-      // setSuccess("");
+      setSuccess("");
 
       try {
         const response = await fetch(`${API_BASE_URL}/profile/me/photo`, {
