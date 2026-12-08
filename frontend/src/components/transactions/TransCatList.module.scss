@@ -1,0 +1,52 @@
+.card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px 20%;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    display: grid;
+    grid-template-columns: 1;
+    row-gap: 24px;
+}
+
+.list {
+    & th {
+        text-align: left;
+    }
+
+    & td:first-of-type {
+        width: 90%;
+    }
+
+    & button {
+        padding: 9px 16px;
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    }
+}
+
+.editButton {
+    margin-left: 16px;
+    background: #2563eb;
+
+    &:hover {
+        background: #263b70;
+    }
+}
+
+.deleteButton {
+    background: #dc2626;
+
+    &:hover {
+        background: #b91c1c;
+    }
+}
