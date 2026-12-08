@@ -1,32 +1,48 @@
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
-import { sampleTransactions } from "../../data/sampleTransactions";
 import { exportReportCsv } from "../../utils/exportCsv";
 import { exportReportPdf } from "../../utils/exportPdf";
 import {
   buildMonthlyReport,
   getAvailableMonths,
+  type ReportTransaction,
 } from "../../utils/monthlyReport";
+import { useTransaction } from "../../utils/useTransaction";
 import styles from "./ExportReportButton.module.scss";
 
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 function ExportReportButton() {
   const { t } = useTranslation();
-  // using sample data until the dashboard is connected to the backend
-  const transactions = sampleTransactions;
-  const [month, setMonth] = useState(
-    () => getAvailableMonths(transactions)[0] ?? "",
-  );
+  // the user's real transactions from GET /transaction/all
+  const { transactions: data, isError, isLoading } = useTransaction();
+
+  // the backend can send nulls, so clean them up before building the report
+  const transactions: ReportTransaction[] = Array.isArray(data)
+    ? data
+        .filter((t) => t.time)
+        .map((t) => ({
+          id: t.id,
+          time: t.time,
+          type: t.type,
+          category: t.category ?? null,
+          description: t.description ?? "",
+          amount: t.amount ?? 0,
+        }))
+    : [];
+
+  const [pickedMonth, setPickedMonth] = useState("");
   const [exporting, setExporting] = useState<"csv" | "pdf" | null>(null);
   const [error, setError] = useState("");
 
+  // default to the newest month with transactions until the user picks one
+  const month = pickedMonth || getAvailableMonths(transactions)[0] || "";
   const validMonth = MONTH_PATTERN.test(month);
   const report = validMonth ? buildMonthlyReport(transactions, month) : null;
   const hasData = report !== null && report.transactions.length > 0;
 
   async function handleExport(format: "csv" | "pdf") {
-    if (!report || !hasData || exporting) return;
+    if (!report || !hasData || exporting || isLoading || isError) return;
 
     setError("");
     setExporting(format);
@@ -53,7 +69,7 @@ function ExportReportButton() {
             type="month"
             value={month}
             onChange={(event) => {
-              setMonth(event.target.value);
+              setPickedMonth(event.target.value);
               setError("");
             }}
           />
@@ -64,7 +80,7 @@ function ExportReportButton() {
             type="button"
             className={styles.primary}
             onClick={() => handleExport("csv")}
-            disabled={!hasData || exporting !== null}
+            disabled={isLoading || Boolean(isError) || !hasData || exporting !== null}
           >
             {exporting === "csv" ? t("reports.exporting") : t("reports.csv")}
           </button>
@@ -72,7 +88,7 @@ function ExportReportButton() {
             type="button"
             className={styles.secondary}
             onClick={() => handleExport("pdf")}
-            disabled={!hasData || exporting !== null}
+            disabled={isLoading || Boolean(isError) || !hasData || exporting !== null}
           >
             {exporting === "pdf" ? t("reports.exporting") : t("reports.pdf")}
           </button>
@@ -80,8 +96,11 @@ function ExportReportButton() {
       </div>
 
       <p className={styles.status} role="status" aria-live="polite">
-        {!validMonth && t("reports.chooseMonth")}
-        {validMonth && !hasData && t("reports.empty")}
+        {isLoading && t("transactions.loading")}
+        {isError && t("errors.transactionsLoad")}
+        {!isLoading && !isError && !validMonth && t("reports.chooseMonth")}
+        {!isLoading && !isError && validMonth && !hasData &&
+          t("reports.empty")}
       </p>
 
       {error && (

@@ -70,14 +70,14 @@ function Profile() {
   }
 
   async function handleSaveProfile() {
-    if (!profile) return;
+    if (!profile || savingProfile) return;
+    if (!profile.fullName.trim()) { setError("errors.fullName"); return; }
+    if (profile.recoveryEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(profile.recoveryEmail)) { setError("errors.recoveryEmail"); return; }
 
-    const token =
-      localStorage.getItem("cashPilotToken") ||
-      sessionStorage.getItem("cashPilotToken");
+    const token = getAccessToken();
 
     if (!token) {
-      setError("Please log in again.");
+      setError("errors.session");
       return;
     }
 
@@ -99,16 +99,14 @@ function Profile() {
         }),
       });
 
-      const data = await response.json();
-
       if (!response.ok) {
-        throw new Error(data.message || "Unable to update your profile.");
+        throw new Error("errors.profileSave");
       }
 
-      setSuccess("Profile updated successfully!");
-    } catch (err) {
+      setSuccess("notices.profileSaved");
+    } catch {
       setError(
-        err instanceof Error ? err.message : "Unable to update your profile."
+        "errors.profileSave"
       );
     } finally {
       setSavingProfile(false);
@@ -164,10 +162,10 @@ function Profile() {
           current ? { ...current, profilePhoto: photo } : current
         );
 
-        setSuccess("Profile photo updated successfully!");
-      } catch (err) {
+        setSuccess("notices.photoSaved");
+      } catch {
         setError(
-          err instanceof Error ? err.message : "Unable to save your photo."
+          "errors.photo"
         );
       } finally {
         setSavingPhoto(false);
@@ -187,8 +185,8 @@ function Profile() {
         {loading && <p>{t("profile.loading")}</p>}
         {success && <div className={styles.success} role="status">{t(success)}</div>}
 
-        {profile && !loading && (
-          <>
+      {profile && !loading && (
+        <>
           <section className={styles.profileCard}>
             <div className={styles.photoSection}>
               {profile.profilePhoto ? (
@@ -223,7 +221,7 @@ function Profile() {
               <h2>{t("profile.personal")}</h2>
 
               <div className={styles.field}>
-                <label htmlFor="fullName">Full Name</label>
+                <label htmlFor="fullName">{t("auth.fullName")}</label>
                 <input
                   id="fullName"
                   type="text"
@@ -242,7 +240,7 @@ function Profile() {
               </div>
 
               <div className={styles.field}>
-                <label htmlFor="phoneNumber">Phone Number</label>
+                <label htmlFor="phoneNumber">{t("profile.phone")}</label>
                 <input
                   id="phoneNumber"
                   type="tel"
@@ -251,12 +249,12 @@ function Profile() {
                   onChange={(event) =>
                     updateProfileField("phoneNumber", event.target.value)
                   }
-                  placeholder="Enter your phone number"
+                  placeholder={t("profile.phonePlaceholder")}
                 />
               </div>
 
               <div className={styles.field}>
-                <label htmlFor="recoveryEmail">Recovery Email</label>
+                <label htmlFor="recoveryEmail">{t("profile.recovery")}</label>
                 <input
                   id="recoveryEmail"
                   type="email"
@@ -265,7 +263,7 @@ function Profile() {
                   onChange={(event) =>
                     updateProfileField("recoveryEmail", event.target.value)
                   }
-                  placeholder="Enter your recovery email"
+                  placeholder={t("profile.recoveryPlaceholder")}
                 />
               </div>
 
@@ -275,7 +273,7 @@ function Profile() {
                 onClick={handleSaveProfile}
                 disabled={savingProfile}
               >
-                {savingProfile ? "Saving..." : "Save Changes"}
+                {savingProfile ? t("profile.saving") : t("common.save")}
               </button>
             </div>
           </section>

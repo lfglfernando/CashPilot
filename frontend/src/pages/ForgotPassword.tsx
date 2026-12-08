@@ -1,15 +1,20 @@
+import { useTranslation } from "react-i18next";
+import LanguageSelector from "../components/LanguageSelector";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import styles from "./ForgotPassword.module.scss";
 import API_BASE_URL from "../services/api";
 
 function ForgotPassword() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { setMessage("errors.email"); return; }
     setIsSubmitting(true);
     setMessage("");
 
@@ -21,23 +26,18 @@ function ForgotPassword() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({ email: email.trim() }),
         }
       );
 
-      const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Unable to process your request.");
+        throw new Error("errors.recovery");
       }
 
-      setMessage(data.message);
-    } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong. Please try again."
-      );
+      setMessage("notices.recoverySent");
+    } catch {
+      setMessage("errors.recovery");
     } finally {
       setIsSubmitting(false);
     }
@@ -52,61 +52,56 @@ function ForgotPassword() {
 
         <div className={styles.welcomeContent}>
           <span className={styles.eyebrow}>
-            YOUR BUSINESS. YOUR NUMBERS.
+            {t("auth.eyebrow")}
           </span>
 
-          <h1>
-            Secure access
-            <br />
-            to your finances.
-          </h1>
+          <h1>{t("recovery.welcome")}</h1>
 
           <p>
-            Your business financial information deserves privacy and security.
-            We are here to help you regain access to your account.
+            {t("recovery.intro")}
           </p>
         </div>
 
         <p className={styles.footerText}>
-          CashPilot – Small Business Financial Dashboard
+          {t("auth.footer")}
         </p>
       </section>
 
       <section className={styles.formSection}>
         <div className={styles.formCard}>
-          <h2>Forgot Password?</h2>
+          <LanguageSelector />
+          <h2>{t("auth.forgot")}</h2>
 
           <p>
-            Enter the email address associated with your CashPilot account.
-            If a recovery email is configured, we will send you a reset link.
+            {t("recovery.instructions")}
           </p>
 
-          <form onSubmit={handleSubmit}>
-            <label htmlFor="email">Account Email</label>
+          <form noValidate onSubmit={handleSubmit}>
+            <label htmlFor="email">{t("recovery.email")}</label>
 
             <input
               id="email"
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="Enter your account email"
+              placeholder={t("auth.emailPlaceholder")}
               autoComplete="email"
               required
             />
 
             <button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Sending..." : "Send Reset Link"}
+              {isSubmitting ? t("recovery.sending") : t("recovery.send")}
             </button>
           </form>
 
           {message && (
             <p className={styles.message} role="status">
-              {message}
+              {t(message)}
             </p>
           )}
 
           <div className={styles.backLink}>
-            <Link to="/login">Back to Login</Link>
+            <Link to="/login">{t("recovery.back")}</Link>
           </div>
         </div>
       </section>

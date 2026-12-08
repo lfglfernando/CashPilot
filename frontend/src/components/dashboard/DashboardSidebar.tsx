@@ -74,13 +74,6 @@ function DashboardSidebar() {
           {t("navigation.dashboard")}
         </NavLink>
 
-        <div className="sidebar-link disabled">
-          <span>↗</span> {t("navigation.income")}
-        </div>
-
-        <div className="sidebar-link disabled">
-          <span>↙</span> {t("navigation.expenses")}
-        </div>
 
         <NavLink
           to="/transactions"
@@ -92,9 +85,6 @@ function DashboardSidebar() {
           <span>⇄</span> {t("navigation.transactions")}
         </NavLink>
 
-        <div className="sidebar-link disabled">
-          <span>▤</span> {t("navigation.reports")}
-        </div>
       </div>
 
       <div className="sidebar-section">
@@ -132,9 +122,6 @@ function DashboardSidebar() {
           {t("navigation.profile")}
         </NavLink>
 
-        <div className="sidebar-link disabled">
-          <span>⚙</span> {t("navigation.settings")}
-        </div>
       </div>
 
       <div className="sidebar-bottom">

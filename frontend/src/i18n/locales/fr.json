@@ -90,7 +90,14 @@
   "notices": {
     "registered": "Votre compte a été créé ! Connectez-vous.",
     "recovery": "La récupération du mot de passe sera bientôt disponible.",
-    "twoFactor": "Saisissez le code de votre application d’authentification."
+    "twoFactor": "Saisissez le code de votre application d’authentification.",
+    "profileSaved": "Profil mis à jour !",
+    "photoSaved": "Photo de profil mise à jour !",
+    "recoverySent": "Si un compte existe avec une adresse e-mail de récupération configurée, un lien de réinitialisation sera envoyé.",
+    "passwordReset": "Votre mot de passe a été réinitialisé.",
+    "authEnabled": "L’application d’authentification a été activée.",
+    "authDisabled": "L’authentification à deux facteurs a été désactivée.",
+    "codesCopied": "Codes de récupération copiés."
   },
   "errors": {
     "credentialsRequired": "Saisissez votre adresse e-mail et votre mot de passe.",
@@ -136,7 +143,26 @@
     "productResponse": "Réponse inattendue du serveur. Rechargez vos produits.",
     "productsLoad": "Impossible de charger vos produits. Essayez de les recharger.",
     "productsNetwork": "Impossible de joindre le serveur. Rechargez vos produits avant de réessayer.",
-    "productName": "Saisissez un nom de produit de 1 à 120 caractères."
+    "productName": "Saisissez un nom de produit de 1 à 120 caractères.",
+    "transactionsLoad": "Impossible de charger les transactions. Essayez de recharger la page.",
+    "transactionFields": "Saisissez une date, une catégorie et un montant positif ou nul avec au plus deux décimales.",
+    "transactionSave": "Impossible d’enregistrer la transaction. Réessayez.",
+    "transactionDelete": "Impossible de supprimer la transaction. Réessayez.",
+    "categoryName": "Saisissez un nom de catégorie.",
+    "categorySave": "Impossible d’enregistrer la catégorie. Réessayez.",
+    "categoryDelete": "Impossible de supprimer la catégorie. Elle est peut-être encore utilisée par des transactions.",
+    "categoriesLoad": "Impossible de charger les catégories. Rechargez la page.",
+    "fullName": "Saisissez votre nom complet.",
+    "recoveryEmail": "Saisissez une adresse e-mail de récupération valide.",
+    "profileSave": "Impossible de mettre à jour votre profil. Réessayez.",
+    "recovery": "Impossible de traiter votre demande. Réessayez.",
+    "resetLink": "Le lien de réinitialisation est invalide ou incomplet.",
+    "reset": "Impossible de réinitialiser votre mot de passe. Vérifiez les exigences ou demandez un nouveau lien.",
+    "authCode": "Saisissez le code à 6 chiffres de votre application d’authentification.",
+    "authSetup": "Impossible de démarrer la configuration de l’authentification. Réessayez.",
+    "authEnable": "Impossible d’activer l’authentification. Vérifiez votre code et réessayez.",
+    "authDisable": "Impossible de désactiver l’authentification. Réessayez.",
+    "copyCodes": "Impossible de copier les codes. Sélectionnez-les et copiez-les manuellement."
   },
   "common": {
     "month": "Mois",
@@ -148,7 +174,9 @@
     "netLoss": "Perte nette",
     "netProfit": "Bénéfice net",
     "margin": "Marge bénéficiaire",
-    "totalExpenses": "Total des dépenses"
+    "totalExpenses": "Total des dépenses",
+    "save": "Enregistrer les modifications",
+    "cancel": "Annuler"
   },
   "dashboard": {
     "title": "Vue d’ensemble",
@@ -180,7 +208,9 @@
     "personal": "Informations personnelles",
     "missing": "Non renseigné",
     "phone": "Numéro de téléphone",
-    "recovery": "E-mail de récupération"
+    "recovery": "E-mail de récupération",
+    "phonePlaceholder": "Saisissez votre numéro de téléphone",
+    "recoveryPlaceholder": "Saisissez votre e-mail de récupération"
   },
   "calculator": {
     "eyebrow": "CALCULATRICES",
@@ -275,6 +305,61 @@
     "confirmDelete": "Supprimer « {{name}} » ? Il sera retiré de vos produits enregistrés.",
     "saved": "{{name}} enregistré.",
     "updated": "{{name}} mis à jour.",
-    "deleted": "{{name}} supprimé."
+    "deleted": "{{name}} supprimé.",
+    "formula": "Marge = (prix de vente − coût par unité) ÷ prix de vente × 100. Le bénéfice total dépend aussi du nombre d’unités vendues."
+  },
+  "transactions": {
+    "new": "Enregistrer une transaction",
+    "add": "Ajouter une transaction",
+    "edit": "Modifier la transaction",
+    "dateTime": "Date et heure",
+    "time": "Heure",
+    "type": "Type de transaction",
+    "selectCategory": "Sélectionnez une catégorie",
+    "loading": "Chargement des transactions…"
+  },
+  "categories": {
+    "title": "Catégories de transactions",
+    "new": "Créer une catégorie",
+    "add": "Ajouter une catégorie",
+    "edit": "Modifier la catégorie",
+    "name": "Nom de la catégorie"
+  },
+  "recovery": {
+    "back": "Retour à la connexion",
+    "welcome": "Accédez à vos finances en toute sécurité.",
+    "intro": "Les informations financières de votre entreprise méritent confidentialité et sécurité. Nous vous aidons à retrouver l’accès à votre compte.",
+    "instructions": "Saisissez l’adresse e-mail associée à votre compte CashPilot. Si une adresse de récupération est configurée, nous vous enverrons un lien de réinitialisation.",
+    "email": "E-mail du compte",
+    "sending": "Envoi…",
+    "send": "Envoyer le lien de réinitialisation",
+    "resetWelcome": "Un nouveau départ commence ici.",
+    "resetIntro": "Créez un nouveau mot de passe pour accéder en toute sécurité au tableau de bord financier de votre entreprise.",
+    "resetInstructions": "Saisissez et confirmez votre nouveau mot de passe ci-dessous.",
+    "reset": "Réinitialiser le mot de passe",
+    "password": "Nouveau mot de passe",
+    "resetting": "Réinitialisation…"
+  },
+  "security": {
+    "title": "Authentification à deux facteurs",
+    "intro": "Renforcez la sécurité de votre compte CashPilot avec une application d’authentification.",
+    "status": "État",
+    "enabled": "Activée",
+    "disabled": "Désactivée",
+    "confirmDisable": "Voulez-vous vraiment désactiver l’authentification à deux facteurs ?",
+    "preparing": "Préparation…",
+    "enable": "Activer l’application d’authentification",
+    "setup": "Configurez votre application d’authentification",
+    "scan": "Ouvrez Google Authenticator ou Microsoft Authenticator et scannez ce code QR.",
+    "manual": "Si vous ne pouvez pas scanner le code QR, saisissez cette clé manuellement :",
+    "code": "Code de vérification à 6 chiffres",
+    "verifying": "Vérification…",
+    "verify": "Vérifier et activer",
+    "processing": "Traitement…",
+    "disable": "Désactiver l’application d’authentification",
+    "codes": "Enregistrez vos codes de récupération",
+    "codesHint": "Conservez ces codes en lieu sûr. Chaque code ne peut être utilisé qu’une fois si vous ne pouvez pas accéder à votre application d’authentification.",
+    "copy": "Copier les codes de récupération",
+    "saved": "J’ai enregistré mes codes"
   }
 }

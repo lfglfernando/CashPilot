@@ -90,7 +90,14 @@
   "notices": {
     "registered": "Your account was created successfully! Please log in.",
     "recovery": "Password recovery will be available soon.",
-    "twoFactor": "Enter the code from your authenticator app."
+    "twoFactor": "Enter the code from your authenticator app.",
+    "profileSaved": "Profile updated successfully!",
+    "photoSaved": "Profile photo updated successfully!",
+    "recoverySent": "If an account exists with a recovery email configured, a password reset link will be sent.",
+    "passwordReset": "Your password has been reset successfully.",
+    "authEnabled": "Authenticator app enabled successfully.",
+    "authDisabled": "Two-factor authentication has been disabled.",
+    "codesCopied": "Recovery codes copied."
   },
   "errors": {
     "credentialsRequired": "Please enter your email address and password.",
@@ -136,7 +143,26 @@
     "productResponse": "Unexpected product response. Please reload your products.",
     "productsLoad": "Unable to load your products. Please try reloading.",
     "productsNetwork": "Unable to reach the server. Reload your products before trying again.",
-    "productName": "Enter a product name with 1 to 120 characters."
+    "productName": "Enter a product name with 1 to 120 characters.",
+    "transactionsLoad": "Unable to load transactions. Please try refreshing the page.",
+    "transactionFields": "Enter a date, category, and non-negative amount with up to two decimal places.",
+    "transactionSave": "Unable to save the transaction. Please try again.",
+    "transactionDelete": "Unable to delete the transaction. Please try again.",
+    "categoryName": "Enter a category name.",
+    "categorySave": "Unable to save the category. Please try again.",
+    "categoryDelete": "Unable to delete the category. It may still be used by transactions.",
+    "categoriesLoad": "Unable to load categories. Please refresh the page.",
+    "fullName": "Enter your full name.",
+    "recoveryEmail": "Enter a valid recovery email address.",
+    "profileSave": "Unable to update your profile. Please try again.",
+    "recovery": "Unable to process your request. Please try again.",
+    "resetLink": "Invalid or incomplete password reset link.",
+    "reset": "Unable to reset your password. Check the password requirements or request a new reset link.",
+    "authCode": "Enter the 6-digit code from your authenticator app.",
+    "authSetup": "Unable to start authenticator setup. Please try again.",
+    "authEnable": "Unable to enable authentication. Check your verification code and try again.",
+    "authDisable": "Unable to disable authentication. Please try again.",
+    "copyCodes": "Unable to copy the codes. Select and copy them manually."
   },
   "common": {
     "month": "Month",
@@ -148,7 +174,9 @@
     "netLoss": "Net Loss",
     "netProfit": "Net Profit",
     "margin": "Profit Margin",
-    "totalExpenses": "Total Expenses"
+    "totalExpenses": "Total Expenses",
+    "save": "Save Changes",
+    "cancel": "Cancel"
   },
   "dashboard": {
     "title": "Dashboard Overview",
@@ -180,7 +208,9 @@
     "personal": "Personal Information",
     "missing": "Not provided",
     "phone": "Phone Number",
-    "recovery": "Recovery Email"
+    "recovery": "Recovery Email",
+    "phonePlaceholder": "Enter your phone number",
+    "recoveryPlaceholder": "Enter your recovery email"
   },
   "calculator": {
     "eyebrow": "CALCULATORS",
@@ -275,6 +305,61 @@
     "confirmDelete": "Delete \"{{name}}\"? This removes it from your saved products.",
     "saved": "{{name}} saved.",
     "updated": "{{name}} updated.",
-    "deleted": "{{name}} deleted."
+    "deleted": "{{name}} deleted.",
+    "formula": "Margin = (selling price − cost per unit) ÷ selling price × 100. Total profit also depends on how many units you sell."
+  },
+  "transactions": {
+    "new": "Record a New Transaction",
+    "add": "Add Transaction",
+    "edit": "Edit Transaction",
+    "dateTime": "Date and Time",
+    "time": "Time",
+    "type": "Transaction Type",
+    "selectCategory": "Select a category",
+    "loading": "Loading transactions…"
+  },
+  "categories": {
+    "title": "Transaction Categories",
+    "new": "Create a New Category",
+    "add": "Add Category",
+    "edit": "Edit Category",
+    "name": "Category Name"
+  },
+  "recovery": {
+    "back": "Back to Login",
+    "welcome": "Secure access to your finances.",
+    "intro": "Your business financial information deserves privacy and security. We are here to help you regain access to your account.",
+    "instructions": "Enter the email address associated with your CashPilot account. If a recovery email is configured, we will send you a reset link.",
+    "email": "Account Email",
+    "sending": "Sending…",
+    "send": "Send Reset Link",
+    "resetWelcome": "A fresh start begins here.",
+    "resetIntro": "Create a new password to securely access your business financial dashboard.",
+    "resetInstructions": "Enter and confirm your new password below.",
+    "reset": "Reset Password",
+    "password": "New Password",
+    "resetting": "Resetting…"
+  },
+  "security": {
+    "title": "Two-Factor Authentication",
+    "intro": "Add an extra layer of security to your CashPilot account using an authenticator app.",
+    "status": "Status",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "confirmDisable": "Are you sure you want to disable two-factor authentication?",
+    "preparing": "Preparing…",
+    "enable": "Enable Authenticator App",
+    "setup": "Set up your authenticator app",
+    "scan": "Open Google Authenticator or Microsoft Authenticator and scan this QR code.",
+    "manual": "If you cannot scan the QR code, enter this key manually:",
+    "code": "6-Digit Verification Code",
+    "verifying": "Verifying…",
+    "verify": "Verify and Enable",
+    "processing": "Processing…",
+    "disable": "Disable Authenticator App",
+    "codes": "Save Your Recovery Codes",
+    "codesHint": "Store these codes in a safe place. Each code can only be used once if you cannot access your authenticator app.",
+    "copy": "Copy Recovery Codes",
+    "saved": "I Have Saved My Codes"
   }
 }

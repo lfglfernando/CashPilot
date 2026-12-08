@@ -1,3 +1,7 @@
+import { normalizeAmount } from "../../i18n/format";
+import { validateAmount } from "../../utils/validateAmount";
+import { getAccessToken } from "../../services/authStorage";
+import { useTranslation } from "react-i18next";
 import { useState, type FormEvent } from "react";
 import API_BASE_URL from "../../services/api";
 import { type Transaction } from "../../utils/useTransaction";
@@ -19,6 +23,7 @@ function TransactionForm({
     headerText,
     buttonText }: TransactionFormProps
 ) {
+    const { t } = useTranslation();
     const defTime = transaction ? transaction.time : "";
     const defTransType = transaction ? transaction.type : "Expense";
     const defTransCat = transaction ? transaction.categoryId : 0;
@@ -29,19 +34,17 @@ function TransactionForm({
     const [transType, setTransType] = useState(defTransType);
     const [transCat, setTransCat] = useState<number>(defTransCat);
     const [description, setDescription] = useState(defDescription);
-    const [amount, setAmount] = useState(defAmount);
+    const [amount, setAmount] = useState(String(defAmount));
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
-    const token =
-        localStorage.getItem("cashPilotToken") ||
-        sessionStorage.getItem("cashPilotToken");
+    const token = getAccessToken();
 
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
         if (saving) return;
         setError("");
-        if (!time || !transCat || !Number.isFinite(amount) || amount < 0) {
-            setError("Enter a date, category, and valid non-negative amount.");
+        if (!time || !transCat || Boolean(validateAmount(amount, false))) {
+            setError("errors.transactionFields");
             return;
         }
 
@@ -52,7 +55,7 @@ function TransactionForm({
             type: transType,
             categoryId: transCat,
             description: description,
-            amount: amount
+            amount: Number(normalizeAmount(amount))
         };
 
         setSaving(true);
@@ -65,41 +68,41 @@ function TransactionForm({
                 },
                 body: JSON.stringify(data)
             });
-            if (!response.ok) throw new Error("Unable to save the transaction. Please try again.");
+            if (!response.ok) throw new Error("errors.transactionSave");
             window.location.reload();
         } catch {
-            setError("Unable to save the transaction. Please try again.");
+            setError("errors.transactionSave");
         } finally {
             setSaving(false);
         }
     }
 
     return (
-        <form onSubmit={handleSubmit} className={styles.form}>
+        <form noValidate onSubmit={handleSubmit} className={styles.form}>
             <h2>{headerText}</h2>
-            <label>Date and Time
+            <label>{t("transactions.dateTime")}
                 <input name="time" type="datetime-local" defaultValue={defTime} onChange={(e) => setTime(e.target.value)}></input>
             </label>
-            <label>Transaction Type
+            <label>{t("transactions.type")}
                 <select name="type" defaultValue={defTransType} onChange={(e) => setTransType(e.target.value)}>
-                    <option>Income</option>
-                    <option>Expense</option>
+                    <option value="Income">{t("common.income")}</option>
+                    <option value="Expense">{t("common.expenses")}</option>
                 </select>
             </label>
-            <label>Category
+            <label>{t("reports.category")}
                 <select name="category" required defaultValue={defTransCat || ""} onChange={(e) => setTransCat(Number(e.target.value))}>
-                    <option value="" disabled>Select a category</option>
-                    {categories?.map((category: TransactionCategory) => <option key={category.id} value={category.id}>{category.category}</option>)}
+                    <option value="" disabled>{t("transactions.selectCategory")}</option>
+                    {categories?.map((category: TransactionCategory) => <option key={category.id} value={Number(category.id)}>{category.category}</option>)}
                 </select>
             </label>
-            <label>Description
+            <label>{t("reports.description")}
                 <input name="description" type="text" defaultValue={defDescription} onChange={(e) => setDescription(e.target.value)}></input>
             </label>
-            <label>Amount
-                <input name="amount" type="number" step="0.01" min="0" defaultValue={defAmount} onChange={(e) => setAmount(parseFloat(e.target.value))}></input>
+            <label>{t("dashboard.amount")}
+                <input name="amount" type="text" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)}></input>
             </label>
-            {error && <p role="alert">{error}</p>}
-            <button disabled={saving}>{saving ? "Saving..." : buttonText}</button>
+            {error && <p role="alert">{t(error)}</p>}
+            <button disabled={saving}>{saving ? t("profile.saving") : buttonText}</button>
         </form>
     );
 }

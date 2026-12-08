@@ -1,9 +1,12 @@
+import { useTranslation } from "react-i18next";
+import LanguageSelector from "../components/LanguageSelector";
 import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import styles from "./ResetPassword.module.scss";
 import API_BASE_URL from "../services/api";
 
 function ResetPassword() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const email = searchParams.get("email") || "";
   const token = searchParams.get("token") || "";
@@ -16,20 +19,25 @@ function ResetPassword() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
     setMessage("");
 
     if (!email || !token) {
-      setMessage("Invalid or incomplete password reset link.");
+      setMessage("errors.resetLink");
       return;
     }
 
     if (password.length < 8) {
-      setMessage("Your password must contain at least 8 characters.");
+      setMessage("errors.passwordLength");
       return;
     }
 
+    if (!/[A-Z]/.test(password)) { setMessage("errors.passwordUpper"); return; }
+    if (!/[a-z]/.test(password)) { setMessage("errors.passwordLower"); return; }
+    if (!/\d/.test(password)) { setMessage("errors.passwordNumber"); return; }
+
     if (password !== confirmPassword) {
-      setMessage("Passwords do not match.");
+      setMessage("errors.passwordsMatch");
       return;
     }
 
@@ -51,24 +59,19 @@ function ResetPassword() {
         }
       );
 
-      const data = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          data.message || "Unable to reset your password."
+          "errors.reset"
         );
       }
 
       setIsSuccess(true);
-      setMessage("Your password has been reset successfully.");
+      setMessage("notices.passwordReset");
       setPassword("");
       setConfirmPassword("");
-    } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong. Please try again."
-      );
+    } catch {
+      setMessage("errors.reset");
     } finally {
       setIsSubmitting(false);
     }
@@ -83,49 +86,45 @@ function ResetPassword() {
 
         <div className={styles.welcomeContent}>
           <span className={styles.eyebrow}>
-            YOUR BUSINESS. YOUR NUMBERS.
+            {t("auth.eyebrow")}
           </span>
 
-          <h1>
-            A fresh start
-            <br />
-            begins here.
-          </h1>
+          <h1>{t("recovery.resetWelcome")}</h1>
 
           <p>
-            Create a new password to securely access your business
-            financial dashboard.
+            {t("recovery.resetIntro")}
           </p>
         </div>
 
         <p className={styles.footerText}>
-          CashPilot – Small Business Financial Dashboard
+          {t("auth.footer")}
         </p>
       </section>
 
       <section className={styles.formSection}>
         <div className={styles.formCard}>
-          <h2>Reset Password</h2>
+          <LanguageSelector />
+          <h2>{t("recovery.reset")}</h2>
 
-          <p>Enter and confirm your new password below.</p>
+          <p>{t("recovery.resetInstructions")}</p>
 
           {!isSuccess && (
-            <form onSubmit={handleSubmit}>
-              <label htmlFor="password">New Password</label>
+            <form noValidate onSubmit={handleSubmit}>
+              <label htmlFor="password">{t("recovery.password")}</label>
 
               <input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="Enter your new password"
+                placeholder={t("auth.newPassword")}
                 autoComplete="new-password"
                 minLength={8}
                 required
               />
 
               <label htmlFor="confirmPassword">
-                Confirm New Password
+                {t("auth.confirmPassword")}
               </label>
 
               <input
@@ -135,13 +134,13 @@ function ResetPassword() {
                 onChange={(event) =>
                   setConfirmPassword(event.target.value)
                 }
-                placeholder="Confirm your new password"
+                placeholder={t("auth.confirmPasswordPlaceholder")}
                 autoComplete="new-password"
                 required
               />
 
               <button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Resetting..." : "Reset Password"}
+                {isSubmitting ? t("recovery.resetting") : t("recovery.reset")}
               </button>
             </form>
           )}
@@ -151,12 +150,12 @@ function ResetPassword() {
               className={styles.message}
               role={isSuccess ? "status" : "alert"}
             >
-              {message}
+              {t(message)}
             </p>
           )}
 
           <div className={styles.backLink}>
-            <Link to="/login">Back to Login</Link>
+            <Link to="/login">{t("recovery.back")}</Link>
           </div>
         </div>
       </section>

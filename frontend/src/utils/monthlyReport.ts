@@ -1,4 +1,11 @@
-import type { ReportTransaction } from "../data/sampleTransactions";
+export type ReportTransaction = {
+  id: number;
+  time: string; // like "2026-11-06T13:05:33"
+  type: "Income" | "Expense";
+  category: string | null; // null if there is no category
+  description: string;
+  amount: number;
+};
 
 export type MonthlyReport = {
   month: string; // like "2026-11"

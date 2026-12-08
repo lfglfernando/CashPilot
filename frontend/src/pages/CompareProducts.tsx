@@ -244,7 +244,7 @@ function CompareProducts() {
                       </div>
                     </>
                   )}
-              <p className={styles.hint}>Margin = (selling price − cost per unit) ÷ selling price × 100. Total profit also depends on how many units you sell.</p>
+              <p className={styles.hint}>{t("products.formula")}</p>
             </section>
           </>
         )}

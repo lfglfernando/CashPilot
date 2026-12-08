@@ -1,3 +1,4 @@
+import { parseSync } from "@babel/core";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 
@@ -32,6 +33,25 @@ async function inspect(directory) {
         ...[...source.matchAll(/"((?:errors|notices)\.[\w.]+)"/g)].map((match) => match[1]),
       ];
       for (const key of used) assert(key in dictionaries.en, `${file.pathname}: missing ${key}`);
+      if (entry.name.endsWith(".tsx")) {
+        const ast = parseSync(source, { filename: file.pathname, configFile: false, babelrc: false, parserOpts: { plugins: ["typescript", "jsx"] } });
+        function visit(node) {
+          if (!node || typeof node !== "object") return;
+          if (node.type === "JSXText") {
+            const text = node.value.trim();
+            assert(!/[A-Za-zÀ-ÿ]/.test(text) || text === "CashPilot", `${file.pathname}: untranslated JSX text: ${text}`);
+          }
+          if (node.type === "JSXAttribute" && ["placeholder", "title", "alt", "aria-label", "headerText", "buttonText"].includes(node.name.name) && node.value?.type === "StringLiteral") {
+            assert(!/[A-Za-zÀ-ÿ]/.test(node.value.value) || node.value.value === "CashPilot", `${file.pathname}: untranslated ${node.name.name}: ${node.value.value}`);
+          }
+          for (const value of Object.values(node)) {
+            if (Array.isArray(value)) value.forEach(visit);
+            else if (value && typeof value === "object") visit(value);
+          }
+        }
+        visit(ast.program);
+      }
+
     }
   }
 }

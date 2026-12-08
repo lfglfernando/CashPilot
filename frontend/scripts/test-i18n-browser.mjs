@@ -123,6 +123,12 @@ cdp.on("Fetch.requestPaused", async ({ requestId, request }) => {
         responseCode = 400;
         data = { message: "Email 'ana@example.test' is already taken." };
       } else data = { message: "Account created successfully." };
+    } else if (path === "/transaction/all") {
+      data = [{ id: 1, time: "2026-11-06T13:05:33", type: "Income", categoryId: 1, category: "Custom category", description: "Test income", amount: 123.45 }];
+    } else if (path === "/transcat/all") {
+      data = [{ id: 1, category: "Custom category" }];
+    } else if (path === "/auth/manage/2fa") {
+      data = { sharedKey: "JBSWY3DPEHPK3PXP", recoveryCodes: ["TEST-CODE-1", "TEST-CODE-2"] };
     } else if (path === "/api/products/") {
       data = [{ id: "sample-product", name: "Café", sellingPrice: 50.5, costPrice: 30.25, profitPerUnit: 20.25, profitMarginPercent: 40.1 }];
     } else if (path === "/api/dashboard/summary") {
@@ -172,7 +178,7 @@ async function input(selector, value) {
   }, selector, value);
 }
 async function submit() {
-  await cdp.evaluate(() => document.querySelector("form").requestSubmit());
+  await cdp.evaluate(() => [...document.querySelectorAll("form")].find(form => !form.closest("[hidden]")).requestSubmit());
 }
 async function textVisible(text) {
   await cdp.until((text) => document.body.textContent.includes(text), text, text);
@@ -185,7 +191,7 @@ async function screenshot(name) {
 try {
   await cdp.send("Page.enable");
   await cdp.send("Runtime.enable");
-  await cdp.send("Fetch.enable", { patterns: ["*/api/*", "*/auth/*", "*/profile/me*"].map((urlPattern) => ({ urlPattern, resourceType: "Fetch" })) });
+  await cdp.send("Fetch.enable", { patterns: ["*/api/*", "*/auth/*", "*/profile/me*", "*/transaction/*", "*/transcat/*"].map((urlPattern) => ({ urlPattern, resourceType: "Fetch" })) });
   await navigate("/");
   await cdp.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await navigate("/");
@@ -196,6 +202,9 @@ try {
     ["/register", "auth", "registerTitle"], ["/dashboard", "dashboard", "title"],
     ["/profile", "profile", "title"], ["/calculators/product-profit", "calculator", "title"],
     ["/products/compare", "products", "title"],
+    ["/transactions", "navigation", "transactions"],
+    ["/forgot-password", "recovery", "welcome"],
+    ["/reset-password?email=ana%40example.test&token=test-token", "recovery", "resetWelcome"],
   ];
   for (const code of ["en", "es", "fr", "pt"]) {
     await language(code);
@@ -218,7 +227,7 @@ try {
         assert(overflow.document <= overflow.viewport + 1, `${code} ${path} ${width}px: ${JSON.stringify(overflow)}`);
       }
     }
-    console.log(`PASS ${code}: seven routes, translated data and four viewport widths`);
+    console.log(`PASS ${code}: ten routes, translated data and four viewport widths`);
   }
 
   await navigate("/login");
@@ -319,7 +328,124 @@ try {
   await textVisible(dictionaries.pt.errors.image);
   console.log("PASS dashboard retry and profile validation");
 
-  // Exercise export modules without exposing sample data in the live dashboard.
+  async function clickText(text) {
+    await cdp.evaluate((text) => [...document.querySelectorAll("button")].find(button => button.textContent.trim() === text).click(), text);
+  }
+  await navigate("/forgot-password");
+  await language("es");
+  await input("#email", "invalid");
+  await submit();
+  await textVisible(dictionaries.es.errors.email);
+  await language("fr");
+  await textVisible(dictionaries.fr.errors.email);
+  await input("#email", "ana@example.test");
+  apiMode = "failure";
+  await submit();
+  await textVisible(dictionaries.fr.errors.recovery);
+  apiMode = "success";
+  await submit();
+  await textVisible(dictionaries.fr.notices.recoverySent);
+  await language("pt");
+  await textVisible(dictionaries.pt.notices.recoverySent);
+  await navigate("/reset-password");
+  await submit();
+  await textVisible(dictionaries.pt.errors.resetLink);
+  await navigate("/reset-password?email=ana%40example.test&token=test-token");
+  await input("#password", "TestPassword123");
+  await input("#confirmPassword", "Different123");
+  await submit();
+  await textVisible(dictionaries.pt.errors.passwordsMatch);
+  await language("es");
+  await textVisible(dictionaries.es.errors.passwordsMatch);
+  await input("#confirmPassword", "TestPassword123");
+  apiMode = "failure";
+  await submit();
+  await textVisible(dictionaries.es.errors.reset);
+  apiMode = "success";
+  await submit();
+  await textVisible(dictionaries.es.notices.passwordReset);
+  await language("fr");
+  await textVisible(dictionaries.fr.notices.passwordReset);
+
+  await navigate("/profile", "#fullName");
+  await input("#fullName", "");
+  await clickText(dictionaries.fr.common.save);
+  await textVisible(dictionaries.fr.errors.fullName);
+  await input("#fullName", "Ana García");
+  await input("#recoveryEmail", "invalid");
+  await clickText(dictionaries.fr.common.save);
+  await textVisible(dictionaries.fr.errors.recoveryEmail);
+  await input("#recoveryEmail", "recovery@example.test");
+  apiMode = "failure";
+  await clickText(dictionaries.fr.common.save);
+  await textVisible(dictionaries.fr.errors.profileSave);
+  apiMode = "success";
+  await clickText(dictionaries.fr.common.save);
+  await textVisible(dictionaries.fr.notices.profileSaved);
+  await language("es");
+  await textVisible(dictionaries.es.notices.profileSaved);
+  apiMode = "failure";
+  await clickText(dictionaries.es.security.enable);
+  await textVisible(dictionaries.es.errors.authSetup);
+  apiMode = "success";
+  await clickText(dictionaries.es.security.enable);
+  await textVisible(dictionaries.es.security.scan);
+  await cdp.send("Emulation.setDeviceMetricsOverride", { width: 320, height: 900, deviceScaleFactor: 1, mobile: true });
+  assert(await cdp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "authenticator QR setup overflow");
+
+  await clickText(dictionaries.es.security.verify);
+  await textVisible(dictionaries.es.errors.authCode);
+  await input("#authenticatorCode", "123456");
+  apiMode = "failure";
+  await clickText(dictionaries.es.security.verify);
+  await textVisible(dictionaries.es.errors.authEnable);
+  apiMode = "success";
+  await clickText(dictionaries.es.security.verify);
+  await textVisible(dictionaries.es.notices.authEnabled);
+  for (const code of ["en", "es", "fr", "pt"]) {
+    await language(code);
+    await textVisible(dictionaries[code].security.codes);
+    await textVisible(dictionaries[code].notices.authEnabled);
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width: 320, height: 900, deviceScaleFactor: 1, mobile: true });
+    assert(await cdp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${code}: authenticator overflow`);
+  }
+  await cdp.evaluate(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined }));
+  await clickText(dictionaries.pt.security.copy);
+  await textVisible(dictionaries.pt.errors.copyCodes);
+  await language("es");
+  await textVisible(dictionaries.es.errors.copyCodes);
+  await language("pt");
+  const disableDialog = cdp.once("Page.javascriptDialogOpening");
+  const disableClick = clickText(dictionaries.pt.security.disable);
+  assert.equal((await disableDialog).message, dictionaries.pt.security.confirmDisable);
+  await cdp.send("Page.handleJavaScriptDialog", { accept: true });
+  await disableClick;
+  await textVisible(dictionaries.pt.notices.authDisabled);
+  console.log("PASS password recovery/reset, profile editing and authenticator validation, failures and live translations (mock API)");
+
+  await navigate("/transactions", 'form input[name="time"]');
+  await language("es");
+  await submit();
+  await textVisible(dictionaries.es.errors.transactionFields);
+  await language("fr");
+  await textVisible(dictionaries.fr.errors.transactionFields);
+  assert.deepEqual(await cdp.evaluate(() => [...document.querySelectorAll('select[name="type"]')].at(-1).querySelectorAll("option").length), 2);
+  await cdp.evaluate(() => [...document.querySelectorAll("form")].find(form => !form.closest("[hidden]") && form.querySelector('input[name="category"]')).requestSubmit());
+  await textVisible(dictionaries.fr.errors.categoryName);
+  await language("es");
+  await textVisible(dictionaries.es.errors.categoryName);
+  await input('main > form input[name="category"]', "User category");
+  apiMode = "failure";
+  await cdp.evaluate(() => [...document.querySelectorAll("form")].find(form => !form.closest("[hidden]") && form.querySelector('input[name="category"]')).requestSubmit());
+  await textVisible(dictionaries.es.errors.categorySave);
+  apiMode = "success";
+  console.log("PASS transaction and category validation with preserved inputs and API enum values");
+  await cdp.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 900, deviceScaleFactor: 1, mobile: true });
+  await screenshot("transactions-es-mobile");
+
+
+  // Exercise export modules using fixtures separately from the live dashboard.
+
   for (const code of ["en", "es", "fr", "pt"]) {
     await language(code);
     // Vite can reload once when these lazy dependencies are first optimized.
@@ -357,7 +483,7 @@ try {
   for (const [path, group, key] of routes) {
     await navigate(path);
     await language("fr");
-    await textVisible(path === "/dashboard" ? dictionaries.fr.auth.loginTitle : dictionaries.fr[group][key]);
+    await textVisible(["/dashboard", "/transactions"].includes(path) ? dictionaries.fr.auth.loginTitle : dictionaries.fr[group][key]);
   }
   await cdp.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
   console.log("PASS persistence, unsupported-language fallback and blocked storage");
@@ -385,6 +511,7 @@ try {
     await submit();
     await textVisible(dictionaries.es.dashboard.title);
     await textVisible("Prueba de idiomas");
+    await cdp.until(() => !!document.querySelector("#report-month") && !document.querySelector("#report-month").value, "no sample reports for new account");
     await navigate("/profile");
     await textVisible(email);
     await navigate("/dashboard");
@@ -418,11 +545,42 @@ try {
     await cdp.evaluate(() => [...document.querySelectorAll("tbody tr")].find(row => !row.hidden && row.textContent.includes("Integration transaction")).querySelector("button").click());
     await input('tbody input[name="description"]', "Updated integration transaction");
     await input('tbody input[name="amount"]', "45.25");
-    await cdp.evaluate(() => document.querySelector("tbody form").requestSubmit());
-    await cdp.until(() => [...document.querySelectorAll("tbody tr")].some(row => !row.hidden && row.textContent.includes("Updated integration transaction") && row.textContent.includes("45.25")), "updated transaction");
+    await cdp.evaluate(() => document.querySelector('tr:not([hidden]) > td > form').requestSubmit());
+    await cdp.until(() => [...document.querySelectorAll("tbody tr")].some(row => !row.hidden && row.textContent.includes("Updated integration transaction") && row.textContent.includes("45,25")), "updated transaction");
+    await navigate("/dashboard");
+    await cdp.until(() => document.querySelector("#report-month")?.value === "2026-12", "report month from real transaction");
+    await cdp.evaluate(() => {
+      window.__reportBlobs = [];
+      const create = URL.createObjectURL;
+      URL.createObjectURL = blob => { window.__reportBlobs.push(blob); return create(blob); };
+      HTMLAnchorElement.prototype.click = () => {};
+    });
+    await clickText(dictionaries.es.reports.csv);
+    await cdp.until(() => window.__reportBlobs.length === 1, "live CSV");
+    const csv = await cdp.evaluate(() => window.__reportBlobs[0].text());
+    assert(csv.includes("Updated integration transaction") && csv.includes("45.25"));
+    assert(csv.includes(dictionaries.es.common.expenses));
+    await clickText(dictionaries.es.reports.pdf);
+    await cdp.until(() => window.__reportBlobs.length === 2, "live PDF");
+    assert((await cdp.evaluate(() => window.__reportBlobs[1].text())).startsWith("%PDF-"));
+    await navigate("/transactions", "tbody");
+    await textVisible("Updated integration transaction");
     await cdp.evaluate(() => [...document.querySelectorAll("tbody tr")].find(row => !row.hidden && row.textContent.includes("Updated integration transaction")).querySelectorAll("button")[1].click());
     await cdp.until(() => !!document.querySelector("tbody") && !document.querySelector("tbody").textContent.includes("Updated integration transaction"), "deleted transaction");
     console.log("PASS real transaction create, list, update and delete through Vite");
+    const categoryName = `Integration category ${Date.now()}`;
+    await cdp.until(() => !!document.querySelector('input[name="category"]'), "category create form");
+    await input('main > form input[name="category"]', categoryName);
+    await cdp.evaluate(() => [...document.querySelectorAll("form")].find(form => !form.closest("[hidden]") && form.querySelector('input[name="category"]')).requestSubmit());
+    await cdp.until((name) => [...document.querySelectorAll("tbody tr")].some(row => !row.hidden && row.textContent.includes(name)), "created category", categoryName);
+    await cdp.evaluate((name) => [...document.querySelectorAll("tbody tr")].find(row => !row.hidden && row.textContent.includes(name)).querySelector("button").click(), categoryName);
+    await input('tr:not([hidden]) input[name="category"]', categoryName + " updated");
+    await cdp.evaluate(() => document.querySelector('tr:not([hidden]) > td > form').requestSubmit());
+    await textVisible(categoryName + " updated");
+    await cdp.evaluate((name) => [...document.querySelectorAll("tbody tr")].find(row => !row.hidden && row.textContent.includes(name)).querySelectorAll("button")[1].click(), categoryName + " updated");
+    await cdp.until((name) => !!document.querySelector('input[name="category"]') && !document.body.textContent.includes(name), "deleted category", categoryName + " updated");
+    console.log("PASS real category create/edit/delete and CSV/PDF exports from live transactions");
+
 
     await navigate("/products/compare", "#product-name");
     await textVisible(dictionaries.es.products.empty);

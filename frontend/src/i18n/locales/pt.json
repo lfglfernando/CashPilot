@@ -90,7 +90,14 @@
   "notices": {
     "registered": "Sua conta foi criada! Entre para continuar.",
     "recovery": "A recuperação de senha estará disponível em breve.",
-    "twoFactor": "Digite o código do seu aplicativo de autenticação."
+    "twoFactor": "Digite o código do seu aplicativo de autenticação.",
+    "profileSaved": "Perfil atualizado com sucesso!",
+    "photoSaved": "Foto de perfil atualizada com sucesso!",
+    "recoverySent": "Se existir uma conta com um e-mail de recuperação configurado, será enviado um link para redefinir a senha.",
+    "passwordReset": "Sua senha foi redefinida com sucesso.",
+    "authEnabled": "Aplicativo autenticador ativado com sucesso.",
+    "authDisabled": "A autenticação de dois fatores foi desativada.",
+    "codesCopied": "Códigos de recuperação copiados."
   },
   "errors": {
     "credentialsRequired": "Digite seu e-mail e sua senha.",
@@ -136,7 +143,26 @@
     "productResponse": "Resposta inesperada do servidor. Recarregue seus produtos.",
     "productsLoad": "Não foi possível carregar seus produtos. Tente recarregá-los.",
     "productsNetwork": "Não foi possível conectar ao servidor. Recarregue seus produtos antes de tentar novamente.",
-    "productName": "Digite um nome de produto com 1 a 120 caracteres."
+    "productName": "Digite um nome de produto com 1 a 120 caracteres.",
+    "transactionsLoad": "Não foi possível carregar as transações. Tente recarregar a página.",
+    "transactionFields": "Informe uma data, uma categoria e um valor não negativo com até duas casas decimais.",
+    "transactionSave": "Não foi possível salvar a transação. Tente novamente.",
+    "transactionDelete": "Não foi possível excluir a transação. Tente novamente.",
+    "categoryName": "Digite um nome de categoria.",
+    "categorySave": "Não foi possível salvar a categoria. Tente novamente.",
+    "categoryDelete": "Não foi possível excluir a categoria. Ela pode estar sendo usada em transações.",
+    "categoriesLoad": "Não foi possível carregar as categorias. Recarregue a página.",
+    "fullName": "Digite seu nome completo.",
+    "recoveryEmail": "Digite um endereço de e-mail de recuperação válido.",
+    "profileSave": "Não foi possível atualizar seu perfil. Tente novamente.",
+    "recovery": "Não foi possível processar sua solicitação. Tente novamente.",
+    "resetLink": "O link de redefinição é inválido ou está incompleto.",
+    "reset": "Não foi possível redefinir sua senha. Confira os requisitos ou solicite um novo link.",
+    "authCode": "Digite o código de 6 dígitos do seu aplicativo autenticador.",
+    "authSetup": "Não foi possível iniciar a configuração do autenticador. Tente novamente.",
+    "authEnable": "Não foi possível ativar a autenticação. Confira seu código e tente novamente.",
+    "authDisable": "Não foi possível desativar a autenticação. Tente novamente.",
+    "copyCodes": "Não foi possível copiar os códigos. Selecione e copie manualmente."
   },
   "common": {
     "month": "Mês",
@@ -148,7 +174,9 @@
     "netLoss": "Prejuízo líquido",
     "netProfit": "Lucro líquido",
     "margin": "Margem de lucro",
-    "totalExpenses": "Total de despesas"
+    "totalExpenses": "Total de despesas",
+    "save": "Salvar alterações",
+    "cancel": "Cancelar"
   },
   "dashboard": {
     "title": "Visão geral",
@@ -180,7 +208,9 @@
     "personal": "Informações pessoais",
     "missing": "Não informado",
     "phone": "Telefone",
-    "recovery": "E-mail de recuperação"
+    "recovery": "E-mail de recuperação",
+    "phonePlaceholder": "Digite seu número de telefone",
+    "recoveryPlaceholder": "Digite seu e-mail de recuperação"
   },
   "calculator": {
     "eyebrow": "CALCULADORAS",
@@ -275,6 +305,61 @@
     "confirmDelete": "Excluir \"{{name}}\"? Ele será removido dos seus produtos salvos.",
     "saved": "{{name}} salvo.",
     "updated": "{{name}} atualizado.",
-    "deleted": "{{name}} excluído."
+    "deleted": "{{name}} excluído.",
+    "formula": "Margem = (preço de venda − custo por unidade) ÷ preço de venda × 100. O lucro total também depende de quantas unidades você vende."
+  },
+  "transactions": {
+    "new": "Registrar uma transação",
+    "add": "Adicionar transação",
+    "edit": "Editar transação",
+    "dateTime": "Data e hora",
+    "time": "Hora",
+    "type": "Tipo de transação",
+    "selectCategory": "Selecione uma categoria",
+    "loading": "Carregando transações…"
+  },
+  "categories": {
+    "title": "Categorias de transações",
+    "new": "Criar uma categoria",
+    "add": "Adicionar categoria",
+    "edit": "Editar categoria",
+    "name": "Nome da categoria"
+  },
+  "recovery": {
+    "back": "Voltar para o login",
+    "welcome": "Acesso seguro às suas finanças.",
+    "intro": "As informações financeiras do seu negócio merecem privacidade e segurança. Ajudamos você a recuperar o acesso à sua conta.",
+    "instructions": "Digite o e-mail associado à sua conta CashPilot. Se houver um e-mail de recuperação configurado, enviaremos um link para redefinir a senha.",
+    "email": "E-mail da conta",
+    "sending": "Enviando…",
+    "send": "Enviar link de recuperação",
+    "resetWelcome": "Um novo começo começa aqui.",
+    "resetIntro": "Crie uma nova senha para acessar com segurança o painel financeiro do seu negócio.",
+    "resetInstructions": "Digite e confirme sua nova senha abaixo.",
+    "reset": "Redefinir senha",
+    "password": "Nova senha",
+    "resetting": "Redefinindo…"
+  },
+  "security": {
+    "title": "Autenticação de dois fatores",
+    "intro": "Adicione uma camada de segurança à sua conta CashPilot com um aplicativo autenticador.",
+    "status": "Status",
+    "enabled": "Ativada",
+    "disabled": "Desativada",
+    "confirmDisable": "Tem certeza de que deseja desativar a autenticação de dois fatores?",
+    "preparing": "Preparando…",
+    "enable": "Ativar aplicativo autenticador",
+    "setup": "Configure seu aplicativo autenticador",
+    "scan": "Abra o Google Authenticator ou o Microsoft Authenticator e escaneie este código QR.",
+    "manual": "Se não conseguir escanear o código QR, digite esta chave manualmente:",
+    "code": "Código de verificação de 6 dígitos",
+    "verifying": "Verificando…",
+    "verify": "Verificar e ativar",
+    "processing": "Processando…",
+    "disable": "Desativar aplicativo autenticador",
+    "codes": "Salve seus códigos de recuperação",
+    "codesHint": "Guarde estes códigos em um local seguro. Cada código só pode ser usado uma vez se você não conseguir acessar seu aplicativo autenticador.",
+    "copy": "Copiar códigos de recuperação",
+    "saved": "Já salvei meus códigos"
   }
 }

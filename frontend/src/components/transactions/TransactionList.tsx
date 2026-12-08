@@ -1,3 +1,7 @@
+import { currentLocale } from "../../i18n/format";
+import { formatMoney } from "../../utils/currency";
+import { getAccessToken } from "../../services/authStorage";
+import { useTranslation } from "react-i18next";
 import { Fragment, useState, type MouseEvent } from "react";
 import API_BASE_URL from "../../services/api";
 // import { useTransactionCategories, type TransactionCategory } from "../../utils/useTransactionCategories";
@@ -8,13 +12,13 @@ import TransactionForm from "./TransactionForm";
 interface TransactionListProps { }
 
 function TransactionList({ }: TransactionListProps) {
+    const { t: translate, i18n } = useTranslation();
+    const locale = currentLocale(i18n.resolvedLanguage);
     const { transactions, isError, isLoading } = useTransaction();
     const [error, setError] = useState("");
     const [deletingId, setDeletingId] = useState<number | null>(null);
     // const { categories } = useTransactionCategories();
-    const token =
-        localStorage.getItem("cashPilotToken") ||
-        sessionStorage.getItem("cashPilotToken");
+    const token = getAccessToken();
 
     // function findCategoryById(id: number): string {
     //     const category = categories?.find((cat: TransactionCategory) => cat.id == id);
@@ -50,7 +54,7 @@ function TransactionList({ }: TransactionListProps) {
             if (!response.ok) throw new Error("Unable to delete the transaction.");
             window.location.reload();
         } catch {
-            setError("Unable to delete the transaction. Please try again.");
+            setError("errors.transactionDelete");
         } finally {
             setDeletingId(null);
         }
@@ -58,31 +62,31 @@ function TransactionList({ }: TransactionListProps) {
 
     return (
         <div className={styles.card}>
-            <h2>Transactions</h2>
-            {isLoading && <p>Loading transactions...</p>}
-            {(error || isError) && <p role="alert">{error || "Unable to load transactions. Please try again."}</p>}
-            <table className={styles.list}>
+            <h2>{translate("navigation.transactions")}</h2>
+            {isLoading && <p>{translate("transactions.loading")}</p>}
+            {(error || isError) && <p role="alert">{translate(error || "errors.transactionsLoad")}</p>}
+            <div className={styles.tableScroll}><table className={styles.list}>
                 <thead>
                     <tr>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Type</th>
-                        {/* <th>Category</th> */}
-                        <th>Description</th>
-                        <th>Amount</th>
+                        <th>{translate("reports.date")}</th>
+                        <th>{translate("transactions.time")}</th>
+                        <th>{translate("reports.type")}</th>
+                        {/* <th>{translate("reports.category")}</th> */}
+                        <th>{translate("reports.description")}</th>
+                        <th>{translate("dashboard.amount")}</th><th colSpan={2}>{translate("products.actions")}</th>
                     </tr>
                 </thead>
                 <tbody>
                     {transactions?.slice().sort((a: Transaction, b: Transaction) => new Date(b.time).valueOf() - new Date(a.time).valueOf()).map((t: Transaction) => <Fragment key={t.id}>
                         <tr>
-                            <td>{new Date(t.time).toLocaleDateString()}</td>
-                            <td>{new Date(t.time).toLocaleTimeString()}</td>
-                            <td>{t.type}</td>
+                            <td>{new Date(t.time).toLocaleDateString(locale)}</td>
+                            <td>{new Date(t.time).toLocaleTimeString(locale)}</td>
+                            <td>{t.type === "Income" ? translate("common.income") : t.type === "Expense" ? translate("common.expenses") : t.type}</td>
                             {/* <td>{findCategoryById(t.categoryId)}</td> */}
                             <td>{t.description}</td>
-                            <td>{t.amount.toFixed(2)}</td>
-                            <td><button className={styles.editButton} onClick={(e) => toggleEditForm(e, `${t.id}-form`)}>Edit</button></td>
-                            <td><button className={styles.deleteButton} disabled={deletingId !== null} onClick={(e) => deleteTransaction(e, t.id)}>Delete</button></td>
+                            <td>{formatMoney(t.amount ?? 0, "USD", locale)}</td>
+                            <td><button className={styles.editButton} onClick={(e) => toggleEditForm(e, `${t.id}-form`)}>{translate("products.edit")}</button></td>
+                            <td><button className={styles.deleteButton} disabled={deletingId !== null} onClick={(e) => deleteTransaction(e, t.id)}>{translate("products.delete")}</button></td>
                         </tr>
                         <tr id={`${t.id}-form`} hidden>
                             <td colSpan={7}>
@@ -90,14 +94,14 @@ function TransactionList({ }: TransactionListProps) {
                                     action="PUT"
                                     actionUrl={`/transaction/${t.id}`}
                                     transaction={t}
-                                    headerText="Edit Transaction"
-                                    buttonText="Save Changes"
+                                    headerText={translate("transactions.edit")}
+                                    buttonText={translate("common.save")}
                                 />
                             </td>
                         </tr>
                     </Fragment>)}
                 </tbody>
-            </table>
+            </table></div>
         </div>
     );
 }
