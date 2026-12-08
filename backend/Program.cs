@@ -16,9 +16,10 @@ builder.Services.AddCors(options =>
     options.AddPolicy("FrontendPolicy", policy =>
     {
         policy
-            .WithOrigins("https://cashpilot-ua1w.onrender.com", "http://localhost:5173")
+            .WithOrigins(builder.Environment.IsProduction() ? "https://cashpilot-ua1w.onrender.com" : "http://localhost:5173")
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 
     options.AddPolicy("ProductProfit", policy =>
@@ -30,7 +31,8 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(origins)
             .WithMethods("POST")
-            .WithHeaders("Content-Type", "Authorization");
+            .WithHeaders("Content-Type", "Authorization")
+            .AllowCredentials();
     });
 });
 
