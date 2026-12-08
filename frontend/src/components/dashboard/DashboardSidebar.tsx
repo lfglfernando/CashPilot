@@ -72,13 +72,13 @@ function DashboardSidebar() {
           Dashboard
         </NavLink>
 
-        <div className="sidebar-link disabled">
+        {/* <div className="sidebar-link disabled">
           <span>↗</span> Income
-        </div>
+        </div> */}
 
-        <div className="sidebar-link disabled">
+        {/* <div className="sidebar-link disabled">
           <span>↙</span> Expenses
-        </div>
+        </div> */}
 
         <NavLink
           to="/transactions"
@@ -90,9 +90,9 @@ function DashboardSidebar() {
           <span>⇄</span> Transactions
         </NavLink>
 
-        <div className="sidebar-link disabled">
+        {/* <div className="sidebar-link disabled">
           <span>▤</span> Reports
-        </div>
+        </div> */}
       </div>
 
       <div className="sidebar-section">
@@ -129,9 +129,9 @@ function DashboardSidebar() {
           Profile
         </NavLink>
 
-        <div className="sidebar-link disabled">
+        {/* <div className="sidebar-link disabled">
           <span>⚙</span> Settings
-        </div>
+        </div> */}
       </div>
 
       <div className="sidebar-bottom">
