@@ -1,4 +1,11 @@
 import API_BASE_URL from "./api";
+import { getAccessToken } from "./authStorage";
+
+function authorizationHeaders(): HeadersInit {
+  const token = getAccessToken();
+  if (!token) throw new Error("errors.session");
+  return { Authorization: `Bearer ${token}` };
+}
 
 export interface DashboardSummary {
   year: number;
@@ -26,7 +33,8 @@ export async function getDashboardSummary(
   });
 
   const response = await fetch(
-    `${API_BASE_URL}/api/dashboard/summary?${params}`
+    `${API_BASE_URL}/api/dashboard/summary?${params}`,
+    { headers: authorizationHeaders() }
   );
 
   if (!response.ok) {
@@ -44,7 +52,8 @@ export async function getMonthlyProfitLoss(
   });
 
   const response = await fetch(
-    `${API_BASE_URL}/api/dashboard/monthly-profit-loss?${params}`
+    `${API_BASE_URL}/api/dashboard/monthly-profit-loss?${params}`,
+    { headers: authorizationHeaders() }
   );
 
   if (!response.ok) {

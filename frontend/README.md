@@ -103,12 +103,31 @@ npm run test:i18n:browser -- http://127.0.0.1:9223 http://127.0.0.1:5174 --real-
 ```
 
 The opt-in `--real-api` check creates test accounts in that local database and
-checks registration, login, profile, the seeded November 2026 dashboard, and
+checks registration, login, profile, an empty dashboard for a new account, and
 product-profit calculation and transaction creation, editing, and deletion through
 Vite. It also exercises saved-product CRUD, ranking, decimal validation, language
 switches with retained form values, and isolation between two users. Use a
 disposable backend for this mode. Category creation, editing and deletion and
 CSV/PDF exports from a newly created real transaction are also verified.
+
+Dashboard summary and chart endpoints require authentication and filter by the
+authenticated user's ID before aggregating. Unowned seed transactions are excluded;
+do not assign historical transactions to an arbitrary user to make totals appear.
+The frontend sends the stored bearer token with both requests.
+
+To test dashboard isolation independently, start another backend with a disposable
+database on port 5242, then run these commands from the repository root in separate
+terminals:
+
+```sh
+ConnectionStrings__DefaultConnection='Data Source=/tmp/cashpilot-dashboard-test.db' bash scripts/dotnet.sh run --project backend --launch-profile http -- --urls http://localhost:5242
+node scripts/test-dashboard-isolation.mjs http://127.0.0.1:5242 --disposable-db
+```
+
+This creates three test accounts and checks anonymous/invalid-token rejection,
+ownership isolation, ignored user-ID overrides, empty-account totals, profit
+margins, and monthly/yearly date boundaries. Browser tests additionally check
+authorization headers from both persistent and session storage.
 
 ## Vite template reference
 
