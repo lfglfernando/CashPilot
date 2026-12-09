@@ -69,7 +69,6 @@ function TransactionForm({
                 body: JSON.stringify(data)
             });
             if (!response.ok) throw new Error("errors.transactionSave");
-            window.location.reload();
         } catch {
             setError("errors.transactionSave");
         } finally {
