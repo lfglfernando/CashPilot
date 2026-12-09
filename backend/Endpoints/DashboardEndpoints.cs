@@ -1,4 +1,5 @@
 
+using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using CashPilot.Data;
 
@@ -8,18 +9,23 @@ namespace CashPilot.Endpoints
     {
         public static void MapRoutes(this WebApplication app)
         {
+            var dashboard = app.MapGroup("/api/dashboard").RequireAuthorization();
+
             // Monthly dashboard summary
-            app.MapGet("/api/dashboard/summary",
-                async (CashPilotContext db, int year, int month) =>
+            dashboard.MapGet("/summary",
+                async (CashPilotContext db, ClaimsPrincipal user, int year, int month) =>
             {
+                var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (string.IsNullOrWhiteSpace(userId)) return Results.Unauthorized();
+
                 if (month < 1 || month > 12)
                     return Results.BadRequest("Month must be between 1 and 12.");
 
                 var startDate = new DateTime(year, month, 1);
                 var endDate = startDate.AddMonths(1);
 
-                var transactions = await db.Transactions
-                    .Where(t => t.Time >= startDate && t.Time < endDate)
+                var transactions = await db.Transactions.AsNoTracking()
+                    .Where(t => t.UserId == userId && t.Time >= startDate && t.Time < endDate)
                     .ToListAsync();
 
                 decimal revenue = transactions
@@ -48,14 +54,17 @@ namespace CashPilot.Endpoints
             });
 
             // Monthly Profit and Loss report
-            app.MapGet("/api/dashboard/monthly-profit-loss",
-                async (CashPilotContext db, int year) =>
+            dashboard.MapGet("/monthly-profit-loss",
+                async (CashPilotContext db, ClaimsPrincipal user, int year) =>
             {
+                var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (string.IsNullOrWhiteSpace(userId)) return Results.Unauthorized();
+
                 var startDate = new DateTime(year, 1, 1);
                 var endDate = startDate.AddYears(1);
 
-                var transactions = await db.Transactions
-                    .Where(t => t.Time >= startDate && t.Time < endDate)
+                var transactions = await db.Transactions.AsNoTracking()
+                    .Where(t => t.UserId == userId && t.Time >= startDate && t.Time < endDate)
                     .ToListAsync();
 
                 var monthlyReport = Enumerable.Range(1, 12)

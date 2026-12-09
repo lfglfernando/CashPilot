@@ -105,6 +105,10 @@ cdp.on("Runtime.exceptionThrown", ({ exceptionDetails }) => exceptions.push(exce
 cdp.on("Fetch.requestPaused", async ({ requestId, request }) => {
   try {
     const path = new URL(request.url).pathname;
+    if (path.startsWith("/api/dashboard/")) {
+      assert.equal(Object.entries(request.headers).find(([name]) => name.toLowerCase() === "authorization")?.[1], "Bearer test-token", "Dashboard calls must send the stored bearer token");
+    }
+
     let data;
     let responseCode = 200;
     if (apiMode === "failure") {
@@ -487,6 +491,26 @@ try {
   }
   await cdp.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
   console.log("PASS persistence, unsupported-language fallback and blocked storage");
+  await navigate("/");
+  for (const storage of ["localStorage", "sessionStorage"]) {
+    const result = await cdp.evaluate(async (storage) => {
+      localStorage.removeItem("cashPilotToken"); sessionStorage.removeItem("cashPilotToken");
+      window[storage].setItem("cashPilotToken", "test-token");
+      const service = await import("/src/services/dashboardService.ts");
+      return Promise.all([service.getDashboardSummary(2026, 11), service.getMonthlyProfitLoss(2026)]);
+    }, storage);
+    assert.equal(result[0].totalRevenue, 12345.67);
+    assert.equal(result[1].length, 12);
+  }
+  const noToken = await cdp.evaluate(async () => {
+    localStorage.removeItem("cashPilotToken"); sessionStorage.removeItem("cashPilotToken");
+    const service = await import("/src/services/dashboardService.ts");
+    return Promise.all([service.getDashboardSummary(2026, 11), service.getMonthlyProfitLoss(2026)].map(promise => promise.then(() => "unexpected-success", error => error.message)));
+  });
+  assert.deepEqual(noToken, ["errors.session", "errors.session"]);
+  await cdp.evaluate(() => sessionStorage.setItem("cashPilotToken", "test-token"));
+  console.log("PASS dashboard authorization with persistent/session tokens and missing-token rejection");
+
 
   await navigate("/dashboard");
   await language("fr");
@@ -520,7 +544,9 @@ try {
         const select = document.getElementById(id); select.value = value; select.dispatchEvent(new Event("change", { bubbles: true }));
       }
     });
-    await textVisible("2341,56");
+    await textVisible(dictionaries.es.dashboard.empty);
+    await textVisible(dictionaries.es.charts.empty);
+    assert.equal(await cdp.evaluate(() => document.body.textContent.includes("2341,56")), false);
     assert.equal(await cdp.evaluate(() => !!document.querySelector('[role="alert"]')), false);
     await navigate("/calculators/product-profit", "#selling-price");
     await input("#selling-price", "50,50");
@@ -549,6 +575,17 @@ try {
     await cdp.until(() => [...document.querySelectorAll("tbody tr")].some(row => !row.hidden && row.textContent.includes("Updated integration transaction") && row.textContent.includes("45,25")), "updated transaction");
     await navigate("/dashboard");
     await cdp.until(() => document.querySelector("#report-month")?.value === "2026-12", "report month from real transaction");
+    await cdp.evaluate(() => {
+      for (const [id, value] of [["yearFilter", "2026"], ["monthFilter", "12"]]) {
+        const select = document.getElementById(id); select.value = value; select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+    const expectedSummary = [0, 45.25, -45.25].map(value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "USD" }).format(value));
+    await cdp.until((expected) => {
+      const cards = [...document.querySelectorAll("main > section:first-of-type h2")].map(el => el.textContent);
+      return expected.every((value, index) => cards[index] === value);
+    }, "dashboard cards show only the new user's expense", expectedSummary);
+
     await cdp.evaluate(() => {
       window.__reportBlobs = [];
       const create = URL.createObjectURL;
