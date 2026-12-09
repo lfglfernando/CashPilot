@@ -52,7 +52,6 @@ function TransactionList({ }: TransactionListProps) {
                 }
             });
             if (!response.ok) throw new Error("Unable to delete the transaction.");
-            window.location.reload();
         } catch {
             setError("errors.transactionDelete");
         } finally {

@@ -14,16 +14,31 @@
     & th {
         text-align: left;
 
-        &:last-child {
+        &:nth-last-child(2) {
             text-align: right;
+        }
+
+        &:last-child {
+            text-align: center;
         }
     }
 
-    & td:nth-last-child(3) {
-        text-align: right;
+    & td {
+        &:nth-last-child(3) {
+            text-align: right;
+        }
+
+        &:nth-last-child(2),
+        &:last-child {
+            width: 3rem;
+        }
     }
 
+
+
     & button {
+        display: block;
+        margin: auto;
         padding: 9px 16px;
         color: #ffffff;
         border: none;
@@ -56,6 +71,17 @@
     }
 }
 
-.tableScroll { min-width: 0; overflow-x: auto; }
-.list { width: 100%; border-collapse: collapse; }
-.list th, .list td { padding: 8px; }
+.tableScroll {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.list {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.list th,
+.list td {
+    padding: 8px;
+}

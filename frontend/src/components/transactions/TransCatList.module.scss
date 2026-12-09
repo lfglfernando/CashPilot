@@ -13,6 +13,10 @@
 .list {
     & th {
         text-align: left;
+
+        &:last-child {
+            text-align: center;
+        }
     }
 
     & td:first-of-type {
