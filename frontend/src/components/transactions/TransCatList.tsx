@@ -43,6 +43,7 @@ function TransCatList({ }: TransCatListProps) {
             });
 
             if (!response.ok) throw new Error("errors.categoryDelete");
+            window.location.reload();
         } catch { setError("errors.categoryDelete"); }
         finally { setDeletingId(null); }
     }
