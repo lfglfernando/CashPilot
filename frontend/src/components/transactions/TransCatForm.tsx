@@ -51,6 +51,7 @@ function TransCatForm({
             });
 
             if (!response.ok) throw new Error("errors.categorySave");
+            window.location.reload();
         } catch { setError("errors.categorySave"); }
         finally { setSaving(false); }
     }
