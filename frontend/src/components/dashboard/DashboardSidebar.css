@@ -12,14 +12,24 @@
   box-sizing: border-box;
 }
 
-/* Brand */
+/* Brand name & Logo */
 .sidebar-brand {
-  font-size: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 20px 18px;
+  margin-bottom: 20px;
+  color: #ffffff;
+  font-size: 22px;
   font-weight: 700;
-  padding: 0 12px 30px;
-  border-bottom: 1px solid #334155;
-  margin-bottom: 30px;
-  letter-spacing: -0.5px;
+}
+
+.sidebar-logo {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .sidebar-section {

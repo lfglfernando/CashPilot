@@ -89,8 +89,14 @@ function Login() {
   return (
     <main className={styles.loginPage}>
       <section className={styles.welcomeSection}>
-        <Link to="/" className={styles.logo}>
-          CashPilot
+        {/* Brand and Logo */}
+        <Link to="/" className={styles.brand}>
+          <img
+            src="/images/logo.png"
+            alt="CashPilot Logo"
+            className={styles.logo}
+          />
+          <span>CashPilot</span>
         </Link>
 
         <div className={styles.welcomeContent}>
