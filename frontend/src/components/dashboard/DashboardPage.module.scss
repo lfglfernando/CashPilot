@@ -10,7 +10,13 @@
   padding: 35px;
   color: #172554;
 }
-
+.logo {
+  width: 160px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 24px;
+}
 .header {
   display: flex;
   justify-content: space-between;

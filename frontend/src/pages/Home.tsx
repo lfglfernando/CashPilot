@@ -4,22 +4,37 @@ import styles from "./Home.module.scss";
 
 function Home() {
   const { t } = useTranslation();
+
   return (
     <main className={styles.home}>
-
       {/* Hero Section */}
       <section className={styles.hero}>
-        <div className="content">
+        {/* Background Video */}
+        <video
+          className={styles.heroVideo}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden="true"
+          preload="metadata"
+        >
+          <source
+            src="/images/Cashpilot-video.mp4"
+            type="video/mp4"
+          />
+        </video>
 
-          <h1>
-            {t("home.title")}
-          </h1>
+        {/* Dark Overlay */}
+        <div className={styles.heroOverlay}></div>
 
-          <p>
-            {t("home.intro")}
-          </p>
+        {/* Hero Content */}
+        <div className={styles.content}>
+          <h1>{t("home.title")}</h1>
 
-          <div className="buttons">
+          <p>{t("home.intro")}</p>
+
+          <div className={styles.buttons}>
             <Link to="/register" className={styles.primary}>
               {t("home.create")}
             </Link>
@@ -28,13 +43,11 @@ function Home() {
               {t("home.explore")}
             </a>
           </div>
-
         </div>
       </section>
 
       {/* Features Section */}
       <section className={styles.features} id="features">
-
         <h2 className={styles.heading}>
           {t("home.features")}
         </h2>
@@ -44,69 +57,49 @@ function Home() {
         </p>
 
         <div className={styles.grid}>
-
           <div className={styles.card}>
             <h3>{t("home.income")}</h3>
-            <p>
-              {t("home.incomeIntro")}
-            </p>
+            <p>{t("home.incomeIntro")}</p>
           </div>
 
           <div className={styles.card}>
             <h3>{t("home.expenses")}</h3>
-            <p>
-              {t("home.expensesIntro")}
-            </p>
+            <p>{t("home.expensesIntro")}</p>
           </div>
 
           <div className={styles.card}>
             <h3>{t("home.profit")}</h3>
-            <p>
-              {t("home.profitIntro")}
-            </p>
+            <p>{t("home.profitIntro")}</p>
           </div>
 
           <div className={styles.card}>
             <h3>{t("home.calculators")}</h3>
-            <p>
-              {t("home.calculatorsIntro")}
-            </p>
+            <p>{t("home.calculatorsIntro")}</p>
           </div>
-
         </div>
       </section>
 
       {/* About Section */}
       <section className={styles.about} id="about">
-
-        <div className="content">
-
+        <div className={styles.content}>
           <h2 className={styles.heading}>
             {t("home.about")}
           </h2>
 
-          <p>
-            {t("home.aboutIntro")}
-          </p>
-
+          <p>{t("home.aboutIntro")}</p>
         </div>
       </section>
 
       {/* Call To Action */}
       <section className={styles.cta}>
-
         <h2>{t("home.ready")}</h2>
 
-        <p>
-          {t("home.readyIntro")}
-        </p>
+        <p>{t("home.readyIntro")}</p>
 
         <Link to="/register" className={styles.primary}>
           {t("home.start")}
         </Link>
-
       </section>
-
     </main>
   );
 }

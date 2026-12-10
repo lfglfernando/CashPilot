@@ -5,25 +5,32 @@ import styles from "./Navbar.module.scss";
 
 function Navbar() {
   const { t } = useTranslation();
+
   return (
     <header className={styles.navbar}>
       <div className={styles.container}>
 
-        {/* Brand */}
-        <Link to="/" className={styles.logo}>
-          CashPilot
+        {/* Brand and Logo */}
+        <Link to="/" className={styles.brand}>
+          <img
+            src="/images/logo.png"
+            alt="CashPilot Logo"
+            className={styles.logo}
+          />
+          <span>CashPilot</span>
         </Link>
 
-        {/* Navigation links */}
+        {/* Navigation Links */}
         <nav className={styles.links}>
           <Link to="/">{t("navigation.home")}</Link>
           <a href="#features">{t("navigation.features")}</a>
           <a href="#about">{t("navigation.about")}</a>
         </nav>
 
-        {/* Authentication buttons */}
+        {/* Language and Authentication */}
         <div className={styles.actions}>
           <LanguageSelector />
+
           <Link to="/login" className={styles.loginButton}>
             {t("navigation.login")}
           </Link>

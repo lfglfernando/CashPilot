@@ -57,7 +57,12 @@ function DashboardSidebar() {
   return (
     <aside className="dashboard-sidebar">
       <div className="sidebar-brand">
-        CashPilot
+        <img
+          src="/images/logo.png"
+          alt="CashPilot Logo"
+          className="sidebar-logo"
+        />
+        <span>CashPilot</span>
       </div>
 
       <div className="sidebar-section">

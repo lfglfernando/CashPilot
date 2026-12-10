@@ -18,11 +18,22 @@
   gap: 20px;
 }
 
-.logo {
-  font-size: 25px;
-  font-weight: 700;
-  color: #2563eb;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   text-decoration: none;
+  color: #172554;
+  font-size: 22px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.logo {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .links {
