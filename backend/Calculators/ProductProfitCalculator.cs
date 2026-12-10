@@ -11,7 +11,6 @@ public static class ProductProfitCalculator
     {
         app.MapPost("/api/calculators/product-profit", Calculate)
             .RequireAuthorization()
-            .RequireCors("ProductProfit")
             .WithName("CalculateProductProfit")
             .WithTags("Calculators")
             .WithSummary("Calculate profit per unit and profit margin from a selling price and cost.");

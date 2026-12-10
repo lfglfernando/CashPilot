@@ -11,27 +11,25 @@ using CashPilot.Products;
 var builder = WebApplication.CreateBuilder(args);
 
 // CORS policy registration
+var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
+var frontendOrigins = configuredOrigins is { Length: > 0 }
+    ? configuredOrigins
+    : builder.Environment.IsProduction()
+        ? ["https://cashpilot-ua1w.onrender.com"]
+        : new[]
+        {
+            "http://localhost:5173", "http://127.0.0.1:5173",
+            "https://localhost:5173", "https://127.0.0.1:5173"
+        };
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendPolicy", policy =>
     {
         policy
-            .WithOrigins(builder.Environment.IsProduction() ? "https://cashpilot-ua1w.onrender.com" : "http://localhost:5173")
+            .WithOrigins(frontendOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod()
-            .AllowCredentials();
-    });
-
-    options.AddPolicy("ProductProfit", policy =>
-    {
-        var origins = builder.Configuration
-            .GetSection("Cors:AllowedOrigins")
-            .Get<string[]>() ?? [];
-
-        policy
-            .WithOrigins(origins)
-            .WithMethods("POST")
-            .WithHeaders("Content-Type", "Authorization")
             .AllowCredentials();
     });
 });

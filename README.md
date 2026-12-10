@@ -72,7 +72,11 @@ Additional request examples are in `backend/CashPilot.http`.
 
 ### Separate frontend and API hosting
 
-Locally, [Vite's development proxy](https://vite.dev/config/server-options#server-proxy) forwards `/api`, `/auth`, and `/profile/me` to `http://localhost:5241`. For separate hosting, set `VITE_API_BASE_URL` to the API's HTTPS origin (without a trailing `/api`) **before building the frontend**; see `frontend/.env.example` and [Vite environment variables](https://vite.dev/guide/env-and-mode). Configure `Cors__AllowedOrigins__0` on the backend with the frontend origin, for example `https://cashpilot-ua1w.onrender.com`, without a trailing slash. Additional origins use `Cors__AllowedOrigins__1`, etc. This [CORS policy](https://learn.microsoft.com/en-us/aspnet/core/security/cors?view=aspnetcore-10.0) applies only to the calculator endpoint. The default is same-origin access.
+Locally, [Vite's development proxy](https://vite.dev/config/server-options#server-proxy) forwards `/api`, `/auth`, and `/profile/me` to `http://localhost:5241`. For separate hosting, set `VITE_API_BASE_URL` to the API's HTTPS origin (without a trailing `/api`) **before building the frontend**; see `frontend/.env.example` and [Vite environment variables](https://vite.dev/guide/env-and-mode).
+
+All API endpoints, including the calculator, use the same CORS policy. Without custom configuration, production allows `https://cashpilot-ua1w.onrender.com`; development allows HTTP and HTTPS on `localhost:5173` and `127.0.0.1:5173`. To replace these defaults for another deployment, set `Cors__AllowedOrigins__0` to the exact frontend origin (without a trailing slash). Additional origins use `Cors__AllowedOrigins__1`, etc. Redeploy/restart the backend after changing its code or configuration. The calculator still requires an authenticated user.
+
+Regression check (local API with a disposable, migrated database only): `node scripts/test-calculator-cors.mjs http://localhost:5242 development --disposable-db`. Use `production` when the test API runs with `ASPNETCORE_ENVIRONMENT=Production`. Use `custom` when `Cors__AllowedOrigins__0=https://preview.example.test`. The check covers CORS preflights and actual authenticated calculations, including validation and expired/invalid sessions. It creates a test account; never point it at your normal database.
 
 ## Deployment Links
 - Frontend: [Render: https://cashpilot-ua1w.onrender.com](https://cashpilot-ua1w.onrender.com)
