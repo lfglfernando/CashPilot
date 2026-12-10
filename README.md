@@ -4,18 +4,25 @@ CashPilot is a simple web application that helps small business owners understan
 
 Many small business owners struggle to know how much they are actually earning, where their money is going, and which of their products are truly profitable. Many rely on spreadsheets or manual calculations, which makes it difficult to track expenses, calculate profit margins, and make informed business decisions. CashPilot solves this by bringing income, expenses, and profitability together in one clear dashboard, so owners can see their financial performance and make better decisions.
 
+## Deployment Links
+- Frontend: [Render: https://cashpilot-ua1w.onrender.com](https://cashpilot-ua1w.onrender.com)
+- Backend: [MonsterASP: https://cashpilotapi.runasp.net/](https://cashpilotapi.runasp.net/)
+
 ## Features
 
+- **User Accounts and Secure Access** — Users create an account and log in securely so each business owner can access only their own financial data. All data is stored persistently in the database.
 - **Income and Expense Tracking** — Record business income and expenses, organize expenses into categories such as rent, supplies, utilities, and payroll, and view total income, expenses, and net profit for a selected month.
 - **Financial Dashboard** — Display total revenue, total expenses, and net profit, visualize income and expenses with simple charts, and view a monthly profit and loss summary.
 - **Product Cost and Profit Calculator** — Enter a product's selling price and cost to calculate profit per unit and profit margin, and understand which products are profitable.
 - **ROI Calculator** — Enter the cost of an investment and the financial return to automatically calculate ROI as a percentage and evaluate whether an investment was profitable.
+- **Export Monthly Report** — Export the monthly profit and loss summary as a PDF or CSV file so it can be shared with a partner, accountant, or bookkeeper.
+- **Bilingual Interface** — Allow the user to switch the application interface between English, Spanish, Portuguese, and French.
 
 ## Technology
 
 - Frontend: React with TypeScript
 - Backend: ASP.NET Core Web API (C#)
-- Database: PostgreSQL
+- Database: SQLite
 - Charts: Recharts
 - Version Control: Git and GitHub
 
@@ -77,10 +84,6 @@ Locally, [Vite's development proxy](https://vite.dev/config/server-options#serve
 All API endpoints, including the calculator, use the same CORS policy. Without custom configuration, production allows `https://cashpilot-ua1w.onrender.com`; development allows HTTP and HTTPS on `localhost:5173` and `127.0.0.1:5173`. To replace these defaults for another deployment, set `Cors__AllowedOrigins__0` to the exact frontend origin (without a trailing slash). Additional origins use `Cors__AllowedOrigins__1`, etc. Redeploy/restart the backend after changing its code or configuration. The calculator still requires an authenticated user.
 
 Regression check (local API with a disposable, migrated database only): `node scripts/test-calculator-cors.mjs http://localhost:5242 development --disposable-db`. Use `production` when the test API runs with `ASPNETCORE_ENVIRONMENT=Production`. Use `custom` when `Cors__AllowedOrigins__0=https://preview.example.test`. The check covers CORS preflights and actual authenticated calculations, including validation and expired/invalid sessions. It creates a test account; never point it at your normal database.
-
-## Deployment Links
-- Frontend: [Render: https://cashpilot-ua1w.onrender.com](https://cashpilot-ua1w.onrender.com)
-- Backend: [MonsterASP: https://cashpilotapi.runasp.net/](https://cashpilotapi.runasp.net/)
 
 ## Team
 
